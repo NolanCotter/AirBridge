@@ -23,12 +23,14 @@ jobs:
         run: |
           pacman -Syu --noconfirm --needed \
             git python python-build python-installer python-wheel python-pytest \
-            desktop-file-utils namcap
+            desktop-file-utils namcap ruff shellcheck
           useradd --create-home builder
 
       - name: Python syntax, tests, and self-tests
         run: |
           python -m py_compile airbridge/*.py tests/*.py
+          ruff check airbridge tests
+          ruff format --check airbridge tests
           python -m pytest -q
           python -m airbridge.cli self-test
           python -m airbridge.ui --self-test
@@ -38,6 +40,7 @@ jobs:
       - name: Shell, desktop, and whitespace validation
         run: |
           bash -n scripts/*.sh packaging/arch/PKGBUILD
+          shellcheck scripts/*.sh
           desktop-file-validate packaging/xdg/*.desktop
           root_commit="$(git rev-list --max-parents=0 HEAD)"
           git diff --check "$root_commit" HEAD

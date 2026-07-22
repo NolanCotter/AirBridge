@@ -26,11 +26,14 @@ Do not install GTK, GStreamer, BlueZ, or UxPlay through pip.
 ```bash
 python -m pytest -q
 python -m py_compile airbridge/*.py tests/*.py
+ruff check airbridge tests
+ruff format --check airbridge tests
 python -m airbridge.cli self-test
 python -m airbridge.ui --self-test
 python -m airbridge.frame --self-test
 python -m airbridge.control --self-test
 bash -n scripts/*.sh packaging/arch/PKGBUILD
+shellcheck scripts/*.sh
 git diff --check
 ```
 

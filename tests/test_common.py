@@ -22,7 +22,7 @@ def test_uxplay_arguments_cover_fixed_ports_and_low_latency() -> None:
     args, notes = build_uxplay_args(settings, probe_plugins=False)
     assert args[:7] == ["-n", "Demo", "-nh", "-s", "1280x720@60", "-fps", "30"]
     assert args[args.index("-p") + 1] == "7000"
-    assert args[args.index("-vsync"):args.index("-vsync") + 2] == ["-vsync", "no"]
+    assert args[args.index("-vsync") : args.index("-vsync") + 2] == ["-vsync", "no"]
     assert "-h265" in args
     assert notes == []
 
@@ -31,7 +31,7 @@ def test_uxplay_arguments_cover_pin_dynamic_ports_and_validation() -> None:
     settings = ReceiverSettings(port=None, pin=True)
     args, _ = build_uxplay_args(settings, pin_code="0042", probe_plugins=False)
     assert "-p" not in args
-    assert args[args.index("-pin"):args.index("-pin") + 3] == ["-pin", "0042", "-reg"]
+    assert args[args.index("-pin") : args.index("-pin") + 3] == ["-pin", "0042", "-reg"]
     with pytest.raises(ValueError, match="base port"):
         build_uxplay_args(replace(settings, port=80), probe_plugins=False)
     with pytest.raises(ValueError, match="Resolution"):
@@ -44,7 +44,9 @@ def test_configuration_round_trip_and_invalid_values(tmp_path) -> None:
     save_settings(expected, path)
     assert load_settings(path) == expected
 
-    path.write_text(json.dumps({"name": 42, "fps": True, "port": "7000"}), encoding="utf-8")
+    path.write_text(
+        json.dumps({"name": 42, "fps": True, "port": "7000"}), encoding="utf-8"
+    )
     recovered = load_settings(path)
     assert recovered.name == APP_NAME
     assert recovered.fps == 60

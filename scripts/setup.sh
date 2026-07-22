@@ -2,8 +2,10 @@
 # Idempotent user-local installer for AirBridge on Arch Linux.
 set -euo pipefail
 
-readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-readonly ROOT_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+readonly SCRIPT_DIR
+ROOT_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+readonly ROOT_DIR
 readonly APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/airbridge"
 readonly BIN_DIR="$HOME/.local/bin"
 readonly DESKTOP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"

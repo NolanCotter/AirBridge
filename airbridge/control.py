@@ -48,49 +48,238 @@ EMBEDDED_RESOLUTION = "1920x1080"
 
 # Composite BLE HID report descriptor: relative mouse with two-axis scrolling,
 # boot-compatible keyboard, consumer controls, and an absolute screen pointer.
-REPORT_MAP = bytes([
-    0x05, 0x01, 0x09, 0x02, 0xA1, 0x01, 0x85, 0x01,
-    0x09, 0x01, 0xA1, 0x00, 0x05, 0x09, 0x19, 0x01,
-    0x29, 0x08, 0x15, 0x00, 0x25, 0x01, 0x95, 0x08,
-    0x75, 0x01, 0x81, 0x02, 0x05, 0x01, 0x09, 0x30, 0x09, 0x31,
-    0x15, 0x81, 0x25, 0x7F, 0x75, 0x08,
-    0x95, 0x02, 0x81, 0x06, 0x09, 0x38, 0x95, 0x01,
-    0x81, 0x06, 0x05, 0x0C, 0x0A, 0x38, 0x02, 0x95,
-    0x01, 0x81, 0x06, 0xC0, 0xC0,
-    # Report 4: absolute pointer for directly controlling the embedded video.
-    0x05, 0x01, 0x09, 0x02, 0xA1, 0x01, 0x85, 0x04,
-    0x09, 0x01, 0xA1, 0x00, 0x05, 0x09, 0x19, 0x01,
-    0x29, 0x08, 0x15, 0x00, 0x25, 0x01, 0x95, 0x08,
-    0x75, 0x01, 0x81, 0x02, 0x05, 0x01, 0x09, 0x30, 0x09, 0x31,
-    0x16, 0x00, 0x00, 0x26, 0xFF, 0x7F, 0x75, 0x10,
-    0x95, 0x02, 0x81, 0x02, 0xC0, 0xC0,
-    0x05, 0x01, 0x09, 0x06, 0xA1, 0x01, 0x85, 0x02,
-    0x05, 0x07, 0x19, 0xE0, 0x29, 0xE7, 0x15, 0x00,
-    0x25, 0x01, 0x75, 0x01, 0x95, 0x08, 0x81, 0x02,
-    0x95, 0x01, 0x75, 0x08, 0x81, 0x01, 0x95, 0x06,
-    0x75, 0x08, 0x15, 0x00, 0x25, 0x65, 0x05, 0x07,
-    0x19, 0x00, 0x29, 0x65, 0x81, 0x00, 0xC0,
-    # Report 3: Consumer Control for Home, Search, and App Switcher.
-    0x05, 0x0C, 0x09, 0x01, 0xA1, 0x01, 0x85, 0x03,
-    0x15, 0x00, 0x26, 0xA0, 0x02, 0x19, 0x00, 0x2A,
-    0xA0, 0x02, 0x75, 0x10, 0x95, 0x01, 0x81, 0x00,
-    0xC0,
-])
+REPORT_MAP = bytes(
+    [
+        0x05,
+        0x01,
+        0x09,
+        0x02,
+        0xA1,
+        0x01,
+        0x85,
+        0x01,
+        0x09,
+        0x01,
+        0xA1,
+        0x00,
+        0x05,
+        0x09,
+        0x19,
+        0x01,
+        0x29,
+        0x08,
+        0x15,
+        0x00,
+        0x25,
+        0x01,
+        0x95,
+        0x08,
+        0x75,
+        0x01,
+        0x81,
+        0x02,
+        0x05,
+        0x01,
+        0x09,
+        0x30,
+        0x09,
+        0x31,
+        0x15,
+        0x81,
+        0x25,
+        0x7F,
+        0x75,
+        0x08,
+        0x95,
+        0x02,
+        0x81,
+        0x06,
+        0x09,
+        0x38,
+        0x95,
+        0x01,
+        0x81,
+        0x06,
+        0x05,
+        0x0C,
+        0x0A,
+        0x38,
+        0x02,
+        0x95,
+        0x01,
+        0x81,
+        0x06,
+        0xC0,
+        0xC0,
+        # Report 4: absolute pointer for directly controlling the embedded video.
+        0x05,
+        0x01,
+        0x09,
+        0x02,
+        0xA1,
+        0x01,
+        0x85,
+        0x04,
+        0x09,
+        0x01,
+        0xA1,
+        0x00,
+        0x05,
+        0x09,
+        0x19,
+        0x01,
+        0x29,
+        0x08,
+        0x15,
+        0x00,
+        0x25,
+        0x01,
+        0x95,
+        0x08,
+        0x75,
+        0x01,
+        0x81,
+        0x02,
+        0x05,
+        0x01,
+        0x09,
+        0x30,
+        0x09,
+        0x31,
+        0x16,
+        0x00,
+        0x00,
+        0x26,
+        0xFF,
+        0x7F,
+        0x75,
+        0x10,
+        0x95,
+        0x02,
+        0x81,
+        0x02,
+        0xC0,
+        0xC0,
+        0x05,
+        0x01,
+        0x09,
+        0x06,
+        0xA1,
+        0x01,
+        0x85,
+        0x02,
+        0x05,
+        0x07,
+        0x19,
+        0xE0,
+        0x29,
+        0xE7,
+        0x15,
+        0x00,
+        0x25,
+        0x01,
+        0x75,
+        0x01,
+        0x95,
+        0x08,
+        0x81,
+        0x02,
+        0x95,
+        0x01,
+        0x75,
+        0x08,
+        0x81,
+        0x01,
+        0x95,
+        0x06,
+        0x75,
+        0x08,
+        0x15,
+        0x00,
+        0x25,
+        0x65,
+        0x05,
+        0x07,
+        0x19,
+        0x00,
+        0x29,
+        0x65,
+        0x81,
+        0x00,
+        0xC0,
+        # Report 3: Consumer Control for Home, Search, and App Switcher.
+        0x05,
+        0x0C,
+        0x09,
+        0x01,
+        0xA1,
+        0x01,
+        0x85,
+        0x03,
+        0x15,
+        0x00,
+        0x26,
+        0xA0,
+        0x02,
+        0x19,
+        0x00,
+        0x2A,
+        0xA0,
+        0x02,
+        0x75,
+        0x10,
+        0x95,
+        0x01,
+        0x81,
+        0x00,
+        0xC0,
+    ]
+)
 
 # USB HID keyboard usage codes. Modifiers use the first report byte:
 # Ctrl=1, Shift=2, Alt/Option=4, GUI/Command=8.
 KEY_CODES = {
     **{chr(ord("a") + index): 0x04 + index for index in range(26)},
     **{str((index + 1) % 10): 0x1E + index for index in range(10)},
-    "\n": 0x28, "\r": 0x28, "\b": 0x2A, "\t": 0x2B, " ": 0x2C,
-    "-": 0x2D, "=": 0x2E, "[": 0x2F, "]": 0x30, "\\": 0x31,
-    ";": 0x33, "'": 0x34, "`": 0x35, ",": 0x36, ".": 0x37, "/": 0x38,
+    "\n": 0x28,
+    "\r": 0x28,
+    "\b": 0x2A,
+    "\t": 0x2B,
+    " ": 0x2C,
+    "-": 0x2D,
+    "=": 0x2E,
+    "[": 0x2F,
+    "]": 0x30,
+    "\\": 0x31,
+    ";": 0x33,
+    "'": 0x34,
+    "`": 0x35,
+    ",": 0x36,
+    ".": 0x37,
+    "/": 0x38,
 }
 SHIFTED = {
-    "!": "1", "@": "2", "#": "3", "$": "4", "%": "5", "^": "6",
-    "&": "7", "*": "8", "(": "9", ")": "0", "_": "-", "+": "=",
-    "{": "[", "}": "]", "|": "\\", ":": ";", '"': "'", "~": "`",
-    "<": ",", ">": ".", "?": "/",
+    "!": "1",
+    "@": "2",
+    "#": "3",
+    "$": "4",
+    "%": "5",
+    "^": "6",
+    "&": "7",
+    "*": "8",
+    "(": "9",
+    ")": "0",
+    "_": "-",
+    "+": "=",
+    "{": "[",
+    "}": "]",
+    "|": "\\",
+    ":": ";",
+    '"': "'",
+    "~": "`",
+    "<": ",",
+    ">": ".",
+    "?": "/",
 }
 
 
@@ -114,13 +303,21 @@ def signed_byte(value: int | float) -> int:
 
 
 def build_mouse_report(
-    buttons: int, dx: int | float = 0, dy: int | float = 0,
-    wheel: int | float = 0, horizontal: int | float = 0,
+    buttons: int,
+    dx: int | float = 0,
+    dy: int | float = 0,
+    wheel: int | float = 0,
+    horizontal: int | float = 0,
 ) -> bytes:
-    return bytes((
-        buttons & 0xFF, signed_byte(dx), signed_byte(dy),
-        signed_byte(wheel), signed_byte(horizontal),
-    ))
+    return bytes(
+        (
+            buttons & 0xFF,
+            signed_byte(dx),
+            signed_byte(dy),
+            signed_byte(wheel),
+            signed_byte(horizontal),
+        )
+    )
 
 
 def build_keyboard_report(modifier: int = 0, keys: list[int] | None = None) -> bytes:
@@ -159,7 +356,9 @@ def build_consumer_report(usage: int = 0) -> bytes:
     return struct.pack("<H", max(0, min(0x2A0, usage)))
 
 
-def build_embedded_receiver_args(settings, rtp_port: int, *, probe_plugins: bool = True):
+def build_embedded_receiver_args(
+    settings, rtp_port: int, *, probe_plugins: bool = True
+):
     """Build a single-window UxPlay command which forwards H.264 to GTK.
 
     H.265 is deliberately not advertised in this mode: RTP carries no codec
@@ -180,14 +379,19 @@ def build_embedded_receiver_args(settings, rtp_port: int, *, probe_plugins: bool
         "sync=false async=false"
     )
     args.extend(["-vrtp", pipeline])
-    notes.append("Embedded view uses H.264 at 1080p for deterministic local RTP decoding.")
+    notes.append(
+        "Embedded view uses H.264 at 1080p for deterministic local RTP decoding."
+    )
     return args, notes
 
 
 class HidState:
     def __init__(
-        self, mouse_characteristic: Any, keyboard_characteristic: Any,
-        absolute_characteristic: Any = None, consumer_characteristic: Any = None,
+        self,
+        mouse_characteristic: Any,
+        keyboard_characteristic: Any,
+        absolute_characteristic: Any = None,
+        consumer_characteristic: Any = None,
     ) -> None:
         self.mouse = mouse_characteristic
         self.keyboard = keyboard_characteristic
@@ -213,7 +417,9 @@ class HidState:
             "consumer": self._subscribed(self.consumer),
         }
 
-    async def mouse_move(self, dx: float, dy: float, wheel: float = 0, horizontal: float = 0) -> None:
+    async def mouse_move(
+        self, dx: float, dy: float, wheel: float = 0, horizontal: float = 0
+    ) -> None:
         if not self._subscribed(self.mouse):
             return
         # Preserve the requested movement when a fast drag exceeds one signed
@@ -225,9 +431,15 @@ class HidState:
             part_y = max(-127, min(127, remaining_y))
             part_wheel = max(-127, min(127, remaining_wheel))
             part_horizontal = max(-127, min(127, remaining_horizontal))
-            self.mouse.changed(build_mouse_report(self.buttons, part_x, part_y, part_wheel, part_horizontal))
-            remaining_x -= part_x; remaining_y -= part_y
-            remaining_wheel -= part_wheel; remaining_horizontal -= part_horizontal
+            self.mouse.changed(
+                build_mouse_report(
+                    self.buttons, part_x, part_y, part_wheel, part_horizontal
+                )
+            )
+            remaining_x -= part_x
+            remaining_y -= part_y
+            remaining_wheel -= part_wheel
+            remaining_horizontal -= part_horizontal
             await asyncio.sleep(0.004)
 
     def button(self, button: int, pressed: bool, absolute: bool = False) -> bool:
@@ -237,7 +449,9 @@ class HidState:
         mask = 1 << max(0, min(7, button - 1))
         self.buttons = self.buttons | mask if pressed else self.buttons & ~mask
         if absolute and self.absolute:
-            self.absolute.changed(build_absolute_report(self.buttons, *self.absolute_position))
+            self.absolute.changed(
+                build_absolute_report(self.buttons, *self.absolute_position)
+            )
         else:
             self.mouse.changed(build_mouse_report(self.buttons))
         return True
@@ -258,7 +472,9 @@ class HidState:
             max(0, min(32767, round(x))),
             max(0, min(32767, round(y))),
         )
-        self.absolute.changed(build_absolute_report(self.buttons, *self.absolute_position))
+        self.absolute.changed(
+            build_absolute_report(self.buttons, *self.absolute_position)
+        )
 
     async def key(self, modifier: int, code: int) -> None:
         if not self._subscribed(self.keyboard):
@@ -319,7 +535,9 @@ def create_services():
         def report_map(self, _options):
             return REPORT_MAP
 
-        @characteristic("2A4C", CharFlags.WRITE_WITHOUT_RESPONSE | CharFlags.ENCRYPT_WRITE)
+        @characteristic(
+            "2A4C", CharFlags.WRITE_WITHOUT_RESPONSE | CharFlags.ENCRYPT_WRITE
+        )
         def control_point(self, _options):
             return b""
 
@@ -327,7 +545,13 @@ def create_services():
         def control_point(self, _value, _options):
             return None
 
-        @characteristic("2A4E", CharFlags.READ | CharFlags.WRITE_WITHOUT_RESPONSE | CharFlags.ENCRYPT_READ | CharFlags.ENCRYPT_WRITE)
+        @characteristic(
+            "2A4E",
+            CharFlags.READ
+            | CharFlags.WRITE_WITHOUT_RESPONSE
+            | CharFlags.ENCRYPT_READ
+            | CharFlags.ENCRYPT_WRITE,
+        )
         def protocol_mode(self, _options):
             return self.protocol
 
@@ -336,7 +560,9 @@ def create_services():
             if value:
                 self.protocol = bytes(value[:1])
 
-        @characteristic("2A4D", CharFlags.READ | CharFlags.NOTIFY | CharFlags.ENCRYPT_READ)
+        @characteristic(
+            "2A4D", CharFlags.READ | CharFlags.NOTIFY | CharFlags.ENCRYPT_READ
+        )
         def mouse_input(self, _options):
             return build_mouse_report(0)
 
@@ -344,7 +570,9 @@ def create_services():
         def mouse_reference(self, _options):
             return b"\x01\x01"
 
-        @characteristic("2A4D", CharFlags.READ | CharFlags.NOTIFY | CharFlags.ENCRYPT_READ)
+        @characteristic(
+            "2A4D", CharFlags.READ | CharFlags.NOTIFY | CharFlags.ENCRYPT_READ
+        )
         def keyboard_input(self, _options):
             return build_keyboard_report()
 
@@ -352,7 +580,9 @@ def create_services():
         def keyboard_reference(self, _options):
             return b"\x02\x01"
 
-        @characteristic("2A4D", CharFlags.READ | CharFlags.NOTIFY | CharFlags.ENCRYPT_READ)
+        @characteristic(
+            "2A4D", CharFlags.READ | CharFlags.NOTIFY | CharFlags.ENCRYPT_READ
+        )
         def absolute_input(self, _options):
             return build_absolute_report(0, 16384, 16384)
 
@@ -360,7 +590,9 @@ def create_services():
         def absolute_reference(self, _options):
             return b"\x04\x01"
 
-        @characteristic("2A4D", CharFlags.READ | CharFlags.NOTIFY | CharFlags.ENCRYPT_READ)
+        @characteristic(
+            "2A4D", CharFlags.READ | CharFlags.NOTIFY | CharFlags.ENCRYPT_READ
+        )
         def consumer_input(self, _options):
             return build_consumer_report()
 
@@ -386,15 +618,17 @@ def create_services():
 
         @characteristic("2A50", CharFlags.READ)
         def pnp_id(self, _options):
-            return b"\x02\x6B\x1D\x01\x00\x01\x00"
+            return b"\x02\x6b\x1d\x01\x00\x01\x00"
 
     hid = HidService()
     return ServiceCollection([hid, BatteryService(), DeviceInformationService()]), hid
 
 
 async def handle_client(
-    reader: asyncio.StreamReader, writer: asyncio.StreamWriter,
-    state: HidState, stop: asyncio.Event,
+    reader: asyncio.StreamReader,
+    writer: asyncio.StreamWriter,
+    state: HidState,
+    stop: asyncio.Event,
 ) -> None:
     peer_socket = writer.get_extra_info("socket")
     try:
@@ -402,7 +636,9 @@ async def handle_client(
             "3i", peer_socket.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
         )
     except (AttributeError, OSError, struct.error) as error:
-        LOGGER.warning("Rejected local control client without peer credentials: %s", error)
+        LOGGER.warning(
+            "Rejected local control client without peer credentials: %s", error
+        )
         writer.close()
         await writer.wait_closed()
         return
@@ -422,18 +658,25 @@ async def handle_client(
                     await state.mouse_move(message.get("dx", 0), message.get("dy", 0))
                 elif kind == "scroll":
                     await state.mouse_move(
-                        0, 0, message.get("amount", 0),
+                        0,
+                        0,
+                        message.get("amount", 0),
                         message.get("horizontal", 0),
                     )
                 elif kind == "button":
                     state.button(
-                        int(message.get("button", 1)), bool(message.get("pressed")),
+                        int(message.get("button", 1)),
+                        bool(message.get("pressed")),
                         bool(message.get("absolute", False)),
                     )
                 elif kind == "absolute":
-                    state.absolute_move(float(message.get("x", 0)), float(message.get("y", 0)))
+                    state.absolute_move(
+                        float(message.get("x", 0)), float(message.get("y", 0))
+                    )
                 elif kind == "key":
-                    await state.key(int(message.get("modifier", 0)), int(message["code"]))
+                    await state.key(
+                        int(message.get("modifier", 0)), int(message["code"])
+                    )
                 elif kind == "text":
                     await state.text(str(message.get("value", ""))[:10_000])
                 elif kind == "consumer":
@@ -445,8 +688,10 @@ async def handle_client(
                     )
                 elif kind == "status":
                     response = {
-                        "ready": True, "subscribed": state.subscribed,
-                        "subscriptions": state.subscriptions, "buttons": state.buttons,
+                        "ready": True,
+                        "subscribed": state.subscribed,
+                        "subscriptions": state.subscriptions,
+                        "buttons": state.buttons,
                     }
                     writer.write((json.dumps(response) + "\n").encode())
                     await writer.drain()
@@ -468,7 +713,10 @@ async def serve() -> int:
         from bluez_peripheral.advert import Advertisement
         from bluez_peripheral.util import get_message_bus
     except ImportError as error:
-        print(f"ERROR: Bluetooth support dependency is missing: {error}. Re-run scripts/setup.sh.", flush=True)
+        print(
+            f"ERROR: Bluetooth support dependency is missing: {error}. Re-run scripts/setup.sh.",
+            flush=True,
+        )
         return 2
 
     bus = adapter = collection = advert = None
@@ -477,19 +725,26 @@ async def serve() -> int:
         bus = await get_message_bus()
         adapter = await Adapter.get_first(bus)
         if not await adapter.get_powered():
-            raise RuntimeError("Bluetooth is powered off; turn it on before starting control mode")
+            raise RuntimeError(
+                "Bluetooth is powered off; turn it on before starting control mode"
+            )
         old_pairable = await adapter.get_pairable()
         old_discoverable = await adapter.get_discoverable()
         await adapter.set_pairable(True)
         await adapter.set_discoverable(True)
         collection, hid = create_services()
         await collection.register(bus, adapter=adapter)
-        advert = Advertisement(DEVICE_NAME, ["1812"], appearance=0x03C0, timeout=0, discoverable=True)
+        advert = Advertisement(
+            DEVICE_NAME, ["1812"], appearance=0x03C0, timeout=0, discoverable=True
+        )
         await advert.register(bus, adapter=adapter)
     except Exception as error:  # BlueZ exposes backend-specific D-Bus errors.
         LOGGER.exception("Could not start BLE HID peripheral")
         print(f"ERROR: Could not start BLE HID peripheral: {error}", flush=True)
-        print("Ensure bluetooth.service is running and your adapter supports LE peripheral advertising.", flush=True)
+        print(
+            "Ensure bluetooth.service is running and your adapter supports LE peripheral advertising.",
+            flush=True,
+        )
         if bus:
             bus.disconnect()
         return 1
@@ -497,8 +752,10 @@ async def serve() -> int:
     try:
         SOCKET_PATH.unlink(missing_ok=True)
         state = HidState(
-            hid.mouse_input, hid.keyboard_input,
-            hid.absolute_input, hid.consumer_input,
+            hid.mouse_input,
+            hid.keyboard_input,
+            hid.absolute_input,
+            hid.consumer_input,
         )
         stop = asyncio.Event()
         server = await asyncio.start_unix_server(
@@ -508,7 +765,10 @@ async def serve() -> int:
         )
         os.chmod(SOCKET_PATH, 0o600)
         print(f"READY {SOCKET_PATH}", flush=True)
-        print(f"Pair {DEVICE_NAME!r} in iPhone Settings > Accessibility > Touch > AssistiveTouch > Devices.", flush=True)
+        print(
+            f"Pair {DEVICE_NAME!r} in iPhone Settings > Accessibility > Touch > AssistiveTouch > Devices.",
+            flush=True,
+        )
         loop = asyncio.get_running_loop()
         for signum in (signal.SIGINT, signal.SIGTERM):
             loop.add_signal_handler(signum, stop.set)
@@ -525,7 +785,9 @@ async def serve() -> int:
                 await adapter.set_pairable(old_pairable)
             if adapter and old_discoverable is not None:
                 await adapter.set_discoverable(old_discoverable)
-        except Exception as error:  # Cleanup must continue across BlueZ teardown failures.
+        except (
+            Exception
+        ) as error:  # Cleanup must continue across BlueZ teardown failures.
             LOGGER.warning("Bluetooth cleanup did not complete cleanly: %s", error)
         if bus:
             bus.disconnect()
@@ -558,7 +820,9 @@ class ControlClient:
             return False
         try:
             assert self.socket
-            self.socket.sendall((json.dumps(message, separators=(",", ":")) + "\n").encode())
+            self.socket.sendall(
+                (json.dumps(message, separators=(",", ":")) + "\n").encode()
+            )
             return True
         except OSError:
             self.close()
@@ -581,6 +845,7 @@ class ControlClient:
 def run_gui(auto_start: bool = False) -> int:
     try:
         import gi
+
         gi.require_version("Gtk", "4.0")
         gi.require_version("Gdk", "4.0")
         gi.require_version("Gst", "1.0")
@@ -623,7 +888,9 @@ def run_gui(auto_start: bool = False) -> int:
             self.video_cursor_visible = False
             self.video_last_motion = None
             self.absolute_ready = False
-            self.window = Gtk.ApplicationWindow(application=app, title="AirBridge Mirror & Control")
+            self.window = Gtk.ApplicationWindow(
+                application=app, title="AirBridge Mirror & Control"
+            )
             self.window.set_default_size(1280, 820)
             self.window.connect("close-request", self.close)
             self.window.add_css_class("airbridge-shell")
@@ -632,23 +899,35 @@ def run_gui(auto_start: bool = False) -> int:
             header_title = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
             brand = Gtk.Label(label="AirBridge", xalign=0)
             brand.add_css_class("app-title")
-            tagline = Gtk.Label(label="iPhone mirror & AssistiveTouch control", xalign=0)
+            tagline = Gtk.Label(
+                label="iPhone mirror & AssistiveTouch control", xalign=0
+            )
             tagline.add_css_class("subtitle")
-            header_title.append(brand); header_title.append(tagline)
+            header_title.append(brand)
+            header_title.append(tagline)
             header.set_title_widget(header_title)
             self.window.set_titlebar(header)
 
             root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-            root.set_margin_top(12); root.set_margin_bottom(14)
-            root.set_margin_start(14); root.set_margin_end(14)
+            root.set_margin_top(12)
+            root.set_margin_bottom(14)
+            root.set_margin_start(14)
+            root.set_margin_end(14)
             self.window.set_child(root)
 
             status_row = Gtk.Box(spacing=12)
             status_row.add_css_class("status-card")
-            status_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3, hexpand=True)
-            self.receiver_status = Gtk.Label(label="Mirror is stopped", xalign=0, wrap=True)
-            self.status_label = Gtk.Label(label="Bluetooth input is stopped", xalign=0, wrap=True)
-            status_text.append(self.receiver_status); status_text.append(self.status_label)
+            status_text = Gtk.Box(
+                orientation=Gtk.Orientation.VERTICAL, spacing=3, hexpand=True
+            )
+            self.receiver_status = Gtk.Label(
+                label="Mirror is stopped", xalign=0, wrap=True
+            )
+            self.status_label = Gtk.Label(
+                label="Bluetooth input is stopped", xalign=0, wrap=True
+            )
+            status_text.append(self.receiver_status)
+            status_text.append(self.status_label)
             status_row.append(status_text)
             self.receiver_button = Gtk.Button(label="Start mirror here")
             self.receiver_button.add_css_class("suggested-action")
@@ -668,13 +947,19 @@ def run_gui(auto_start: bool = False) -> int:
             ):
                 button = Gtk.Button(label=label)
                 button.add_css_class("system-action")
-                button.connect("clicked", self.pointer_action, pointer_button, action_name)
+                button.connect(
+                    "clicked", self.pointer_action, pointer_button, action_name
+                )
                 system_toolbar.append(button)
             root.append(system_toolbar)
 
-            content = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL, wide_handle=True)
-            content.set_resize_start_child(True); content.set_shrink_start_child(False)
-            content.set_resize_end_child(False); content.set_shrink_end_child(False)
+            content = Gtk.Paned(
+                orientation=Gtk.Orientation.HORIZONTAL, wide_handle=True
+            )
+            content.set_resize_start_child(True)
+            content.set_shrink_start_child(False)
+            content.set_resize_end_child(False)
+            content.set_shrink_end_child(False)
             content.set_position(730)
             content.set_vexpand(True)
             root.append(content)
@@ -687,12 +972,14 @@ def run_gui(auto_start: bool = False) -> int:
             self.picture.set_content_fit(Gtk.ContentFit.CONTAIN)
             self.picture.set_can_shrink(True)
             self.picture.set_focusable(True)
-            self.picture.set_tooltip_text("Click the mirrored screen, then type with the Linux keyboard")
+            self.picture.set_tooltip_text(
+                "Click the mirrored screen, then type with the Linux keyboard"
+            )
             self.picture.set_size_request(620, 480)
             video_overlay.set_child(self.picture)
             self.video_placeholder = Gtk.Label(
                 label="Start the embedded mirror, then choose AirBridge\n"
-                      "in iPhone Control Center → Screen Mirroring",
+                "in iPhone Control Center → Screen Mirroring",
                 justify=Gtk.Justification.CENTER,
             )
             self.video_placeholder.add_css_class("dim-label")
@@ -709,11 +996,14 @@ def run_gui(auto_start: bool = False) -> int:
             video_motion.connect("motion", self.video_motion)
             video_motion.connect("leave", self.video_motion_leave)
             self.picture.add_controller(video_motion)
-            video_click = Gtk.GestureClick(); video_click.set_button(1)
+            video_click = Gtk.GestureClick()
+            video_click.set_button(1)
             video_click.connect("pressed", self.video_click_pressed)
             video_click.connect("released", self.video_click_released)
             self.picture.add_controller(video_click)
-            video_scroll = Gtk.EventControllerScroll.new(Gtk.EventControllerScrollFlags.BOTH_AXES)
+            video_scroll = Gtk.EventControllerScroll.new(
+                Gtk.EventControllerScrollFlags.BOTH_AXES
+            )
             video_scroll.connect("scroll", self.scrolled)
             self.picture.add_controller(video_scroll)
             video_keys = Gtk.EventControllerKey()
@@ -734,10 +1024,11 @@ def run_gui(auto_start: bool = False) -> int:
 
             instructions = Gtk.Label(
                 label=f"1. Start mirror here and select AirBridge on the iPhone.\n"
-                      f"2. Pair {DEVICE_NAME} in AssistiveTouch → Devices.\n"
-                      f"3. Under Customize Additional Buttons, assign B2=Home, B3=App Switcher, B4=Spotlight. Re-pair older builds first.\n"
-                      f"4. Click the mirrored screen, then type directly with your Linux keyboard.",
-                xalign=0, wrap=True,
+                f"2. Pair {DEVICE_NAME} in AssistiveTouch → Devices.\n"
+                f"3. Under Customize Additional Buttons, assign B2=Home, B3=App Switcher, B4=Spotlight. Re-pair older builds first.\n"
+                f"4. Click the mirrored screen, then type directly with your Linux keyboard.",
+                xalign=0,
+                wrap=True,
             )
             instructions.add_css_class("control-note")
             setup_expander = Gtk.Expander(label="iPhone setup and button mapping")
@@ -745,70 +1036,109 @@ def run_gui(auto_start: bool = False) -> int:
             setup_expander.set_expanded(True)
             controls.append(setup_expander)
 
-            self.pad = Gtk.DrawingArea(content_width=360, content_height=230, hexpand=True)
+            self.pad = Gtk.DrawingArea(
+                content_width=360, content_height=230, hexpand=True
+            )
             self.pad.add_css_class("trackpad")
             self.pad.set_draw_func(self.draw_pad)
-            self.pad.set_tooltip_text("Move to steer the iPhone pointer; click to tap; scroll for iPhone scrolling")
+            self.pad.set_tooltip_text(
+                "Move to steer the iPhone pointer; click to tap; scroll for iPhone scrolling"
+            )
             motion = Gtk.EventControllerMotion()
             motion.connect("enter", self.motion_enter)
             motion.connect("motion", self.motion)
             motion.connect("leave", self.motion_leave)
             self.pad.add_controller(motion)
-            click = Gtk.GestureClick(); click.set_button(1)
-            click.connect("pressed", self.click_pressed); click.connect("released", self.click_released)
+            click = Gtk.GestureClick()
+            click.set_button(1)
+            click.connect("pressed", self.click_pressed)
+            click.connect("released", self.click_released)
             self.pad.add_controller(click)
-            scroll = Gtk.EventControllerScroll.new(Gtk.EventControllerScrollFlags.BOTH_AXES)
-            scroll.connect("scroll", self.scrolled); self.pad.add_controller(scroll)
+            scroll = Gtk.EventControllerScroll.new(
+                Gtk.EventControllerScrollFlags.BOTH_AXES
+            )
+            scroll.connect("scroll", self.scrolled)
+            self.pad.add_controller(scroll)
             controls.append(self.pad)
 
             action_row = Gtk.Box(spacing=8)
             self.drag_lock = Gtk.ToggleButton(label="Hold / Select")
             self.drag_lock.connect("toggled", self.drag_lock_toggled)
             action_row.append(self.drag_lock)
-            self.action_status = Gtk.Label(label="System controls use the active absolute pointer", xalign=0, hexpand=True, wrap=True)
+            self.action_status = Gtk.Label(
+                label="System controls use the active absolute pointer",
+                xalign=0,
+                hexpand=True,
+                wrap=True,
+            )
             self.action_status.add_css_class("control-note")
             controls.append(action_row)
             controls.append(self.action_status)
 
             edit_row = Gtk.Box(spacing=8)
-            for label, code in (("Select All", KEY_CODES["a"]), ("Copy", KEY_CODES["c"]), ("Paste", KEY_CODES["v"])):
+            for label, code in (
+                ("Select All", KEY_CODES["a"]),
+                ("Copy", KEY_CODES["c"]),
+                ("Paste", KEY_CODES["v"]),
+            ):
                 button = Gtk.Button(label=label)
                 button.connect("clicked", self.shortcut, 8, code)
                 edit_row.append(button)
             controls.append(edit_row)
 
             type_row = Gtk.Box(spacing=8)
-            self.text_entry = Gtk.Entry(hexpand=True, placeholder_text="Type text on the iPhone")
+            self.text_entry = Gtk.Entry(
+                hexpand=True, placeholder_text="Type text on the iPhone"
+            )
             self.text_entry.connect("activate", self.send_text)
             text_focus = Gtk.EventControllerFocus()
             text_focus.connect("leave", self.text_focus_left)
             self.text_entry.add_controller(text_focus)
             type_row.append(self.text_entry)
-            send = Gtk.Button(label="Send"); send.connect("clicked", self.send_text); type_row.append(send)
-            backspace = Gtk.Button(label="⌫"); backspace.connect("clicked", self.shortcut, 0, 0x2A); type_row.append(backspace)
-            enter = Gtk.Button(label="Return"); enter.connect("clicked", self.shortcut, 0, 0x28); type_row.append(enter)
+            send = Gtk.Button(label="Send")
+            send.connect("clicked", self.send_text)
+            type_row.append(send)
+            backspace = Gtk.Button(label="⌫")
+            backspace.connect("clicked", self.shortcut, 0, 0x2A)
+            type_row.append(backspace)
+            enter = Gtk.Button(label="Return")
+            enter.connect("clicked", self.shortcut, 0, 0x28)
+            type_row.append(enter)
             controls.append(type_row)
             warning = Gtk.Label(
                 label="AssistiveTouch control—not Apple's authenticated iPhone Mirroring protocol. Face ID, protected lock-screen entry, camera, microphone, and true multitouch remain unavailable.",
-                xalign=0, wrap=True,
+                xalign=0,
+                wrap=True,
             )
-            warning.add_css_class("danger-note"); controls.append(warning)
+            warning.add_css_class("danger-note")
+            controls.append(warning)
             GLib.timeout_add(1000, self.poll_status)
 
         def draw_pad(self, _area, context, width, height):
-            context.set_source_rgb(0.08, 0.09, 0.12); context.rectangle(0, 0, width, height); context.fill()
-            context.set_source_rgb(0.30, 0.34, 0.43); context.set_line_width(2); context.rectangle(1, 1, width - 2, height - 2); context.stroke()
-            context.set_source_rgb(0.72, 0.75, 0.82); context.select_font_face("Sans"); context.set_font_size(18)
-            context.move_to(24, 38); context.show_text("Touchpad — move, click, drag, or scroll")
+            context.set_source_rgb(0.08, 0.09, 0.12)
+            context.rectangle(0, 0, width, height)
+            context.fill()
+            context.set_source_rgb(0.30, 0.34, 0.43)
+            context.set_line_width(2)
+            context.rectangle(1, 1, width - 2, height - 2)
+            context.stroke()
+            context.set_source_rgb(0.72, 0.75, 0.82)
+            context.select_font_face("Sans")
+            context.set_font_size(18)
+            context.move_to(24, 38)
+            context.show_text("Touchpad — move, click, drag, or scroll")
 
         def draw_video_cursor(self, _area, context, _width, _height):
             if not self.video_cursor_visible:
                 return
             x, y = self.video_cursor
             context.set_source_rgba(0.0, 0.0, 0.0, 0.85)
-            context.arc(x, y, 11, 0, 6.2832); context.fill()
+            context.arc(x, y, 11, 0, 6.2832)
+            context.fill()
             context.set_source_rgba(1.0, 1.0, 1.0, 0.95)
-            context.arc(x, y, 8, 0, 6.2832); context.set_line_width(3); context.stroke()
+            context.arc(x, y, 8, 0, 6.2832)
+            context.set_line_width(3)
+            context.stroke()
 
         def video_coordinates(self, x, y):
             width, height = self.picture.get_width(), self.picture.get_height()
@@ -829,17 +1159,21 @@ def run_gui(auto_start: bool = False) -> int:
             self.video_cursor_layer.queue_draw()
             if self.absolute_ready:
                 normalized_x, normalized_y = self.video_coordinates(x, y)
-                self.client.send({
-                    "type": "absolute",
-                    "x": normalized_x * 32767,
-                    "y": normalized_y * 32767,
-                })
+                self.client.send(
+                    {
+                        "type": "absolute",
+                        "x": normalized_x * 32767,
+                        "y": normalized_y * 32767,
+                    }
+                )
             elif self.video_last_motion:
-                self.client.send({
-                    "type": "move",
-                    "dx": (x - self.video_last_motion[0]) * 1.35,
-                    "dy": (y - self.video_last_motion[1]) * 1.35,
-                })
+                self.client.send(
+                    {
+                        "type": "move",
+                        "dx": (x - self.video_last_motion[0]) * 1.35,
+                        "dy": (y - self.video_last_motion[1]) * 1.35,
+                    }
+                )
             self.video_last_motion = (x, y)
 
         def video_motion_leave(self, _controller):
@@ -849,16 +1183,24 @@ def run_gui(auto_start: bool = False) -> int:
 
         def video_click_pressed(self, _gesture, _count, _x, _y):
             self.picture.grab_focus()
-            self.client.send({
-                "type": "button", "button": 1, "pressed": True,
-                "absolute": self.absolute_ready,
-            })
+            self.client.send(
+                {
+                    "type": "button",
+                    "button": 1,
+                    "pressed": True,
+                    "absolute": self.absolute_ready,
+                }
+            )
 
         def video_click_released(self, _gesture, _count, _x, _y):
-            self.client.send({
-                "type": "button", "button": 1, "pressed": False,
-                "absolute": self.absolute_ready,
-            })
+            self.client.send(
+                {
+                    "type": "button",
+                    "button": 1,
+                    "pressed": False,
+                    "absolute": self.absolute_ready,
+                }
+            )
 
         def video_key_pressed(self, _controller, keyval, _keycode, state):
             """Forward keys only while the embedded phone screen has focus."""
@@ -876,10 +1218,13 @@ def run_gui(auto_start: bool = False) -> int:
             }
             if keyval in special_keys:
                 modifier = 0x02 if state & Gdk.ModifierType.SHIFT_MASK else 0
-                self.client.send({
-                    "type": "key", "modifier": modifier,
-                    "code": special_keys[keyval],
-                })
+                self.client.send(
+                    {
+                        "type": "key",
+                        "modifier": modifier,
+                        "code": special_keys[keyval],
+                    }
+                )
                 return True
 
             codepoint = Gdk.keyval_to_unicode(keyval)
@@ -889,10 +1234,13 @@ def run_gui(auto_start: bool = False) -> int:
             if state & Gdk.ModifierType.CONTROL_MASK:
                 shortcut_key = character.lower()
                 if shortcut_key in ("a", "c", "v", "x", "z"):
-                    self.client.send({
-                        "type": "key", "modifier": 0x08,
-                        "code": KEY_CODES[shortcut_key],
-                    })
+                    self.client.send(
+                        {
+                            "type": "key",
+                            "modifier": 0x08,
+                            "code": KEY_CODES[shortcut_key],
+                        }
+                    )
                     return True
                 return False
             blocked_modifiers = Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SUPER_MASK
@@ -910,12 +1258,16 @@ def run_gui(auto_start: bool = False) -> int:
                 return
             self.server_process = subprocess.Popen(
                 [sys.executable, "-m", "airbridge.control", "--server"],
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
             )
             self.status_label.set_text("Starting Bluetooth HID peripheral…")
 
         def toggle_server(self, _button):
-            if self.client.status() or (self.server_process and self.server_process.poll() is None):
+            if self.client.status() or (
+                self.server_process and self.server_process.poll() is None
+            ):
                 self.client.send({"type": "shutdown"})
                 self.client.close()
                 if self.server_process and self.server_process.poll() is None:
@@ -924,7 +1276,8 @@ def run_gui(auto_start: bool = False) -> int:
                 self.status_label.set_text("Bluetooth input is stopped")
                 self.start_button.set_label("Start Bluetooth input")
             else:
-                self.ensure_server(); self.start_button.set_label("Stop Bluetooth input")
+                self.ensure_server()
+                self.start_button.set_label("Stop Bluetooth input")
 
         def toggle_receiver(self, _button):
             if self.receiver_process and self.receiver_process.poll() is None:
@@ -943,12 +1296,12 @@ def run_gui(auto_start: bool = False) -> int:
             if Gst.ElementFactory.find("gtk4paintablesink") is None:
                 raise RuntimeError("gst-plugin-gtk4 is missing; re-run ./setup.sh")
             description = (
-                f'udpsrc address=127.0.0.1 port={port} '
+                f"udpsrc address=127.0.0.1 port={port} "
                 'caps="application/x-rtp,media=video,clock-rate=90000,encoding-name=H264,payload=96" '
-                '! rtpjitterbuffer latency=35 drop-on-latency=true '
-                '! rtph264depay ! h264parse ! decodebin '
-                '! queue leaky=downstream max-size-buffers=2 '
-                '! videoconvert ! gtk4paintablesink name=video_sink sync=false'
+                "! rtpjitterbuffer latency=35 drop-on-latency=true "
+                "! rtph264depay ! h264parse ! decodebin "
+                "! queue leaky=downstream max-size-buffers=2 "
+                "! videoconvert ! gtk4paintablesink name=video_sink sync=false"
             )
             self.video_pipeline = Gst.parse_launch(description)
             self.video_sink = self.video_pipeline.get_by_name("video_sink")
@@ -969,7 +1322,9 @@ def run_gui(auto_start: bool = False) -> int:
                 return
             rivals = competing_receivers()
             if rivals:
-                self.receiver_status.set_text(f"Stop the other receiver first: {', '.join(rivals)}")
+                self.receiver_status.set_text(
+                    f"Stop the other receiver first: {', '.join(rivals)}"
+                )
                 return
             port = self.free_rtp_port()
             try:
@@ -988,16 +1343,24 @@ def run_gui(auto_start: bool = False) -> int:
                 launch = [shutil.which("stdbuf"), "-oL", "-eL", *launch]
             try:
                 self.receiver_process = subprocess.Popen(
-                    launch, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                    text=True, bufsize=1, errors="replace", start_new_session=True,
+                    launch,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    bufsize=1,
+                    errors="replace",
+                    start_new_session=True,
                 )
             except OSError as error:
                 self.receiver_status.set_text(f"Could not start UxPlay: {error}")
                 self.stop_video_pipeline()
-                self.receiver_log.close(); self.receiver_log = None
+                self.receiver_log.close()
+                self.receiver_log = None
                 return
             self.ensure_server()
-            self.receiver_status.set_text("Discoverable — select AirBridge in Screen Mirroring")
+            self.receiver_status.set_text(
+                "Discoverable — select AirBridge in Screen Mirroring"
+            )
             self.receiver_button.set_label("Stop mirror")
             self.receiver_button.remove_css_class("suggested-action")
             self.receiver_button.add_css_class("destructive-action")
@@ -1009,12 +1372,20 @@ def run_gui(auto_start: bool = False) -> int:
                 return
             for line in process.stdout:
                 if self.receiver_log:
-                    self.receiver_log.write(line); self.receiver_log.flush()
+                    self.receiver_log.write(line)
+                    self.receiver_log.flush()
                 lower = line.lower()
                 if "raop_rtp_mirror starting" in lower or "starting mirroring" in lower:
-                    GLib.idle_add(self.receiver_status.set_text, "Mirroring inside this window")
-                elif "connection" in lower and ("accepted" in lower or "request" in lower):
-                    GLib.idle_add(self.receiver_status.set_text, "iPhone connected — waiting for video")
+                    GLib.idle_add(
+                        self.receiver_status.set_text, "Mirroring inside this window"
+                    )
+                elif "connection" in lower and (
+                    "accepted" in lower or "request" in lower
+                ):
+                    GLib.idle_add(
+                        self.receiver_status.set_text,
+                        "iPhone connected — waiting for video",
+                    )
             code = process.wait()
             GLib.idle_add(self.receiver_exited, process, code)
 
@@ -1023,18 +1394,24 @@ def run_gui(auto_start: bool = False) -> int:
                 return False
             self.receiver_process = None
             if self.receiver_log:
-                self.receiver_log.close(); self.receiver_log = None
+                self.receiver_log.close()
+                self.receiver_log = None
             self.stop_video_pipeline()
             self.receiver_button.set_label("Start mirror here")
             self.receiver_button.remove_css_class("destructive-action")
             self.receiver_button.add_css_class("suggested-action")
-            self.receiver_status.set_text("Mirror is stopped" if code in (0, -signal.SIGTERM) else f"UxPlay exited with status {code}")
+            self.receiver_status.set_text(
+                "Mirror is stopped"
+                if code in (0, -signal.SIGTERM)
+                else f"UxPlay exited with status {code}"
+            )
             return False
 
         def stop_video_pipeline(self):
             if self.video_pipeline:
                 self.video_pipeline.set_state(Gst.State.NULL)
-            self.video_pipeline = None; self.video_sink = None
+            self.video_pipeline = None
+            self.video_sink = None
             self.picture.set_paintable(None)
             self.video_placeholder.set_visible(True)
 
@@ -1055,7 +1432,8 @@ def run_gui(auto_start: bool = False) -> int:
                 subscriptions = status.get("subscriptions", {})
                 self.absolute_ready = bool(subscriptions.get("absolute"))
                 missing = [
-                    name for name in ("relative", "keyboard", "absolute", "consumer")
+                    name
+                    for name in ("relative", "keyboard", "absolute", "consumer")
                     if subscriptions and not subscriptions.get(name)
                 ]
                 if missing:
@@ -1063,14 +1441,21 @@ def run_gui(auto_start: bool = False) -> int:
                         f"Connected, but {', '.join(missing)} control needs {DEVICE_NAME} forgotten and paired again"
                     )
                 elif status.get("subscribed"):
-                    self.status_label.set_text(f"Connected — control reports are reaching {DEVICE_NAME}")
+                    self.status_label.set_text(
+                        f"Connected — control reports are reaching {DEVICE_NAME}"
+                    )
                 else:
                     self.status_label.set_text(f"Ready to pair as {DEVICE_NAME}")
                 self.start_button.set_label("Stop Bluetooth input")
             elif self.server_process and self.server_process.poll() is not None:
-                output = self.server_process.stdout.read().strip() if self.server_process.stdout else ""
+                output = (
+                    self.server_process.stdout.read().strip()
+                    if self.server_process.stdout
+                    else ""
+                )
                 self.status_label.set_text(output or "Bluetooth input failed to start")
-                self.server_process = None; self.start_button.set_label("Start Bluetooth input")
+                self.server_process = None
+                self.start_button.set_label("Start Bluetooth input")
             if self.video_sink:
                 stats = self.video_sink.get_property("stats")
                 try:
@@ -1104,17 +1489,24 @@ def run_gui(auto_start: bool = False) -> int:
                 self.client.send({"type": "button", "button": 1, "pressed": False})
 
         def scrolled(self, _controller, _dx, dy):
-            self.client.send({
-                "type": "scroll", "amount": -dy * 4,
-                "horizontal": -_dx * 5,
-            })
+            self.client.send(
+                {
+                    "type": "scroll",
+                    "amount": -dy * 4,
+                    "horizontal": -_dx * 5,
+                }
+            )
             return True
 
         def drag_lock_toggled(self, button):
-            self.client.send({
-                "type": "button", "button": 1, "pressed": button.get_active(),
-                "absolute": self.absolute_ready and self.video_cursor_visible,
-            })
+            self.client.send(
+                {
+                    "type": "button",
+                    "button": 1,
+                    "pressed": button.get_active(),
+                    "absolute": self.absolute_ready and self.video_cursor_visible,
+                }
+            )
 
         def shortcut(self, _button, modifier, code):
             self.client.send({"type": "key", "modifier": modifier, "code": code})
@@ -1123,17 +1515,21 @@ def run_gui(auto_start: bool = False) -> int:
             self.client.send({"type": "consumer", "usage": usage})
 
         def pointer_action(self, _button, pointer_button, action_name):
-            sent = self.client.send({
-                "type": "pointer_button",
-                "button": pointer_button,
-                "absolute": True,
-            })
+            sent = self.client.send(
+                {
+                    "type": "pointer_button",
+                    "button": pointer_button,
+                    "absolute": True,
+                }
+            )
             if sent:
                 self.action_status.set_text(
                     f"Sent {action_name} as AssistiveTouch Button {pointer_button}"
                 )
             else:
-                self.action_status.set_text("Start Bluetooth input before using system controls")
+                self.action_status.set_text(
+                    "Start Bluetooth input before using system controls"
+                )
 
         def send_text(self, _widget):
             value = self.text_entry.get_text()
@@ -1158,7 +1554,9 @@ def run_gui(auto_start: bool = False) -> int:
             self.stop_video_pipeline()
             return False
 
-    app = Gtk.Application(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+    app = Gtk.Application(
+        application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS
+    )
     holder = {}
 
     def activate(application):
@@ -1187,9 +1585,12 @@ def self_test() -> int:
     assert encode_character("é") is None
     assert scale_picture_coordinates(50, 50, 100, 100, 100, 200) == (0.5, 0.5)
     assert scale_picture_coordinates(0, 0, 100, 100, 100, 200) == (0.0, 0.0)
-    embedded, notes = build_embedded_receiver_args(ReceiverSettings(), 5010, probe_plugins=False)
+    embedded, notes = build_embedded_receiver_args(
+        ReceiverSettings(), 5010, probe_plugins=False
+    )
     assert "-h265" not in embedded and embedded[-2:] == [
-        "-vrtp", "config-interval=1 pt=96 ! udpsink host=127.0.0.1 port=5010 sync=false async=false",
+        "-vrtp",
+        "config-interval=1 pt=96 ! udpsink host=127.0.0.1 port=5010 sync=false async=false",
     ]
     assert any(item.startswith(EMBEDDED_RESOLUTION) for item in embedded) and notes
 
@@ -1224,10 +1625,16 @@ def self_test() -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="AirBridge Bluetooth AssistiveTouch control")
+    parser = argparse.ArgumentParser(
+        description="AirBridge Bluetooth AssistiveTouch control"
+    )
     parser.add_argument("--server", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--self-test", action="store_true")
-    parser.add_argument("--start", action="store_true", help="start the embedded mirror and Bluetooth input")
+    parser.add_argument(
+        "--start",
+        action="store_true",
+        help="start the embedded mirror and Bluetooth input",
+    )
     return parser
 
 
@@ -1241,7 +1648,11 @@ def main(argv: list[str] | None = None) -> int:
         return self_test()
     if args.server:
         return asyncio.run(serve())
-    return run_gui(args.start)
+    try:
+        return run_gui(args.start)
+    except KeyboardInterrupt:
+        LOGGER.info("Control window interrupted")
+        return 130
 
 
 if __name__ == "__main__":

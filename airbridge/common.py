@@ -44,7 +44,11 @@ SETTINGS_PATH = CONFIG_DIR / "ui-settings.json"
 def runtime_dir() -> Path:
     """Return a private runtime directory owned by the current user."""
     configured = os.environ.get("XDG_RUNTIME_DIR")
-    directory = Path(configured) / PACKAGE_NAME if configured else Path("/tmp") / f"{PACKAGE_NAME}-{os.getuid()}"
+    directory = (
+        Path(configured) / PACKAGE_NAME
+        if configured
+        else Path("/tmp") / f"{PACKAGE_NAME}-{os.getuid()}"
+    )
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     try:
         directory.chmod(0o700)
@@ -92,7 +96,9 @@ def load_settings(path: Path = SETTINGS_PATH) -> ReceiverSettings:
         value = raw[item.name]
         default = getattr(defaults, item.name)
         if item.name == "port":
-            valid = value is None or (isinstance(value, int) and not isinstance(value, bool))
+            valid = value is None or (
+                isinstance(value, int) and not isinstance(value, bool)
+            )
         elif isinstance(default, bool):
             valid = isinstance(value, bool)
         elif isinstance(default, int):
@@ -110,7 +116,9 @@ def load_settings(path: Path = SETTINGS_PATH) -> ReceiverSettings:
 def save_settings(settings: ReceiverSettings, path: Path = SETTINGS_PATH) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(asdict(settings), indent=2) + "\n", encoding="utf-8")
+    temporary.write_text(
+        json.dumps(asdict(settings), indent=2) + "\n", encoding="utf-8"
+    )
     temporary.replace(path)
 
 
@@ -127,9 +135,15 @@ def gst_has(element: str) -> bool:
     inspect = shutil.which("gst-inspect-1.0")
     if not inspect:
         return False
-    return subprocess.run(
-        [inspect, element], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False
-    ).returncode == 0
+    return (
+        subprocess.run(
+            [inspect, element],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        ).returncode
+        == 0
+    )
 
 
 def build_uxplay_args(
@@ -151,14 +165,18 @@ def build_uxplay_args(
         raise ValueError("PIN must contain exactly four digits.")
 
     args = [
-        "-n", name,
+        "-n",
+        name,
         "-nh",
-        "-s", f"{settings.resolution}@{settings.refresh_rate}",
-        "-fps", str(settings.fps),
+        "-s",
+        f"{settings.resolution}@{settings.refresh_rate}",
+        "-fps",
+        str(settings.fps),
         "-nc",
         "-nohold",
         "-h265",
-        "-scrsv", "1",
+        "-scrsv",
+        "1",
     ]
     args.extend(["-vsync"] if settings.sync else ["-vsync", "no"])
     notes: list[str] = []
@@ -167,7 +185,9 @@ def build_uxplay_args(
         if not probe_plugins or gst_has("glimagesink"):
             args.extend(["-vs", "glimagesink"])
         else:
-            notes.append("Share-safe mode requested, but glimagesink is unavailable; using automatic video output.")
+            notes.append(
+                "Share-safe mode requested, but glimagesink is unavailable; using automatic video output."
+            )
     if settings.no_audio:
         args.extend(["-as", "0"])
     if settings.legacy_ports:
@@ -197,8 +217,12 @@ def find_uxplay() -> str | None:
 def uxplay_version(executable: str) -> str | None:
     try:
         result = subprocess.run(
-            [executable, "-h"], text=True, stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, timeout=5, check=False,
+            [executable, "-h"],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            timeout=5,
+            check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
@@ -208,7 +232,11 @@ def uxplay_version(executable: str) -> str | None:
 
 def new_log_path(prefix: str = "receiver") -> Path:
     STATE_DIR.mkdir(parents=True, exist_ok=True)
-    paths = sorted(STATE_DIR.glob(f"{prefix}-*.log"), key=lambda item: item.stat().st_mtime, reverse=True)
+    paths = sorted(
+        STATE_DIR.glob(f"{prefix}-*.log"),
+        key=lambda item: item.stat().st_mtime,
+        reverse=True,
+    )
     for old in paths[4:]:
         try:
             old.unlink()
@@ -221,10 +249,17 @@ def new_log_path(prefix: str = "receiver") -> Path:
 def default_route() -> tuple[str | None, str | None, str | None]:
     """Return interface, source address, and gateway for the preferred IPv4 route."""
     ip = shutil.which("ip")
-    result = subprocess.run(
-        [ip, "-j", "route", "show", "default"], text=True,
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False,
-    ) if ip else None
+    result = (
+        subprocess.run(
+            [ip, "-j", "route", "show", "default"],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        if ip
+        else None
+    )
     try:
         routes = json.loads(result.stdout) if result else []
     except (ValueError, TypeError):
@@ -237,13 +272,18 @@ def default_route() -> tuple[str | None, str | None, str | None]:
     gateway = route.get("gateway")
     if not source and interface:
         addr = subprocess.run(
-            [ip, "-j", "-4", "addr", "show", "dev", interface], text=True,
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False,
+            [ip, "-j", "-4", "addr", "show", "dev", interface],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            check=False,
         )
         try:
             entries = json.loads(addr.stdout)
             source = next(
-                item["local"] for entry in entries for item in entry.get("addr_info", [])
+                item["local"]
+                for entry in entries
+                for item in entry.get("addr_info", [])
                 if item.get("family") == "inet" and item.get("scope") == "global"
             )
         except (ValueError, StopIteration, KeyError, TypeError):
@@ -255,6 +295,7 @@ def _interface_ipv4(interface: str, request: int) -> str | None:
     """Use ioctl as a fallback when netlink access is restricted."""
     try:
         import fcntl
+
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
             packed = struct.pack("256s", interface[:15].encode("ascii"))
             return socket.inet_ntoa(fcntl.ioctl(sock.fileno(), request, packed)[20:24])
@@ -289,17 +330,28 @@ def interface_network(interface: str | None) -> ipaddress.IPv4Network | None:
     if not interface:
         return None
     ip = shutil.which("ip")
-    result = subprocess.run(
-        [ip, "-j", "-4", "addr", "show", "dev", interface], text=True,
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False,
-    ) if ip else None
+    result = (
+        subprocess.run(
+            [ip, "-j", "-4", "addr", "show", "dev", interface],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        if ip
+        else None
+    )
     try:
         entries = json.loads(result.stdout) if result else []
         info = next(
-            item for entry in entries for item in entry.get("addr_info", [])
+            item
+            for entry in entries
+            for item in entry.get("addr_info", [])
             if item.get("family") == "inet" and item.get("scope") == "global"
         )
-        return ipaddress.ip_network(f"{info['local']}/{info['prefixlen']}", strict=False)
+        return ipaddress.ip_network(
+            f"{info['local']}/{info['prefixlen']}", strict=False
+        )
     except (ValueError, StopIteration, KeyError, TypeError):
         address = _interface_ipv4(interface, 0x8915)
         mask = _interface_ipv4(interface, 0x891B)
@@ -331,11 +383,15 @@ def process_names() -> set[str]:
 def competing_receivers(*, include_uxplay: bool = True) -> list[str]:
     patterns = (
         re.compile(r"^uxplay$", re.I),
-        re.compile(r"^(pigeoncast|airserver|reflector.*|airmypc|lonelyscreen|x-mirage)$", re.I),
+        re.compile(
+            r"^(pigeoncast|airserver|reflector.*|airmypc|lonelyscreen|x-mirage)$", re.I
+        ),
     )
     result = []
     for name in process_names():
-        if (include_uxplay or name.lower() != "uxplay") and any(pattern.match(name) for pattern in patterns):
+        if (include_uxplay or name.lower() != "uxplay") and any(
+            pattern.match(name) for pattern in patterns
+        ):
             result.append(name)
     return sorted(result, key=str.lower)
 
@@ -351,8 +407,12 @@ def is_arch_linux() -> bool:
 def command_output(command: Sequence[str], timeout: float = 8) -> tuple[int, str]:
     try:
         result = subprocess.run(
-            command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            timeout=timeout, check=False,
+            command,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            timeout=timeout,
+            check=False,
         )
         return result.returncode, result.stdout.strip()
     except (OSError, subprocess.TimeoutExpired) as error:
@@ -364,12 +424,19 @@ def service_active(name: str, *, user: bool = False) -> bool:
     if user:
         command.append("--user")
     command.extend(["is-active", "--quiet", name])
-    return subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False).returncode == 0
+    return (
+        subprocess.run(
+            command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False
+        ).returncode
+        == 0
+    )
 
 
 def uses_external_dnssd(executable: str) -> bool:
     code, output = command_output(["ldd", executable])
-    return code == 0 and ("libdns_sd" in output or "libavahi-compat-libdns_sd" in output)
+    return code == 0 and (
+        "libdns_sd" in output or "libavahi-compat-libdns_sd" in output
+    )
 
 
 def available_terminal_command(command: Iterable[str]) -> list[str] | None:
@@ -377,10 +444,16 @@ def available_terminal_command(command: Iterable[str]) -> list[str] | None:
     candidates: list[list[str]] = []
     if terminal:
         candidates.append(shlex.split(terminal) + ["-e"])
-    candidates.extend([
-        ["xdg-terminal-exec"], ["kgx", "--"], ["konsole", "-e"],
-        ["gnome-terminal", "--"], ["xfce4-terminal", "-e"], ["xterm", "-e"],
-    ])
+    candidates.extend(
+        [
+            ["xdg-terminal-exec"],
+            ["kgx", "--"],
+            ["konsole", "-e"],
+            ["gnome-terminal", "--"],
+            ["xfce4-terminal", "-e"],
+            ["xterm", "-e"],
+        ]
+    )
     for prefix in candidates:
         if shutil.which(prefix[0]):
             return prefix + list(command)

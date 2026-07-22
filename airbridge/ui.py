@@ -31,8 +31,10 @@ LOGGER = logging.getLogger(__name__)
 def gui_imports():
     try:
         import gi
+
         gi.require_version("Gtk", "4.0")
         from gi.repository import Gio, GLib, Gtk
+
         return Gio, GLib, Gtk
     except (ImportError, ValueError) as error:
         print(
@@ -66,12 +68,16 @@ class AirBridgeWindow:
         header.pack_end(control)
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-        root.set_margin_top(18); root.set_margin_bottom(18)
-        root.set_margin_start(22); root.set_margin_end(22)
+        root.set_margin_top(18)
+        root.set_margin_bottom(18)
+        root.set_margin_start(22)
+        root.set_margin_end(22)
         self.window.set_child(root)
 
         title = Gtk.Label()
-        title.set_markup("<span size='x-large' weight='bold'>AirBridge</span>\n<span foreground='#888'>AirPlay mirroring and AssistiveTouch control for Linux</span>")
+        title.set_markup(
+            "<span size='x-large' weight='bold'>AirBridge</span>\n<span foreground='#888'>AirPlay mirroring and AssistiveTouch control for Linux</span>"
+        )
         title.set_xalign(0)
         root.append(title)
 
@@ -85,14 +91,24 @@ class AirBridgeWindow:
         self.name.set_hexpand(True)
         row = self.add_row(grid, row, "Device name", self.name)
 
-        self.resolution = Gtk.DropDown.new_from_strings(["1280x720", "1920x1080", "2560x1440", "3840x2160"])
+        self.resolution = Gtk.DropDown.new_from_strings(
+            ["1280x720", "1920x1080", "2560x1440", "3840x2160"]
+        )
         values = ["1280x720", "1920x1080", "2560x1440", "3840x2160"]
-        self.resolution.set_selected(values.index(self.settings.resolution) if self.settings.resolution in values else 1)
+        self.resolution.set_selected(
+            values.index(self.settings.resolution)
+            if self.settings.resolution in values
+            else 1
+        )
         row = self.add_row(grid, row, "Resolution", self.resolution)
 
         self.fps = Gtk.DropDown.new_from_strings(["30", "60", "90", "120"])
         fps_values = [30, 60, 90, 120]
-        self.fps.set_selected(fps_values.index(self.settings.fps) if self.settings.fps in fps_values else 1)
+        self.fps.set_selected(
+            fps_values.index(self.settings.fps)
+            if self.settings.fps in fps_values
+            else 1
+        )
         row = self.add_row(grid, row, "Frame-rate cap", self.fps)
 
         self.port = Gtk.SpinButton.new_with_range(1024, 65533, 1)
@@ -102,29 +118,48 @@ class AirBridgeWindow:
         switches = Gtk.Grid(column_spacing=26, row_spacing=10)
         root.append(switches)
         self.sync = self.add_switch(switches, 0, 0, "A/V sync", self.settings.sync)
-        self.fullscreen = self.add_switch(switches, 1, 0, "Fullscreen", self.settings.fullscreen)
+        self.fullscreen = self.add_switch(
+            switches, 1, 0, "Fullscreen", self.settings.fullscreen
+        )
         self.pin = self.add_switch(switches, 0, 1, "Require PIN", self.settings.pin)
-        self.frame = self.add_switch(switches, 1, 1, "iPhone frame (X11)", self.settings.frame)
-        self.share_safe = self.add_switch(switches, 0, 2, "Share-safe video", self.settings.share_safe)
-        self.no_audio = self.add_switch(switches, 1, 2, "No audio", self.settings.no_audio)
-        self.software = self.add_switch(switches, 0, 3, "Software decode", self.settings.software_decode)
-        self.debug = self.add_switch(switches, 1, 3, "Engine debug", self.settings.engine_debug)
+        self.frame = self.add_switch(
+            switches, 1, 1, "iPhone frame (X11)", self.settings.frame
+        )
+        self.share_safe = self.add_switch(
+            switches, 0, 2, "Share-safe video", self.settings.share_safe
+        )
+        self.no_audio = self.add_switch(
+            switches, 1, 2, "No audio", self.settings.no_audio
+        )
+        self.software = self.add_switch(
+            switches, 0, 3, "Software decode", self.settings.software_decode
+        )
+        self.debug = self.add_switch(
+            switches, 1, 3, "Engine debug", self.settings.engine_debug
+        )
         self.fullscreen.connect("notify::active", self.mutual_exclusion, self.frame)
         self.frame.connect("notify::active", self.mutual_exclusion, self.fullscreen)
         self.frame.connect("notify::active", self.frame_toggled)
-        if os.environ.get("XDG_SESSION_TYPE", "").lower() == "wayland" or os.environ.get("WAYLAND_DISPLAY"):
+        if os.environ.get(
+            "XDG_SESSION_TYPE", ""
+        ).lower() == "wayland" or os.environ.get("WAYLAND_DISPLAY"):
             self.frame.set_active(False)
             self.frame.set_sensitive(False)
-            self.frame.set_tooltip_text("The frame requires X11; normal mirroring works on Wayland.")
+            self.frame.set_tooltip_text(
+                "The frame requires X11; normal mirroring works on Wayland."
+            )
 
         status_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
         status_box.add_css_class("card")
         root.append(status_box)
         self.status = Gtk.Label(label="Stopped", xalign=0)
-        self.status.set_margin_top(12); self.status.set_margin_start(14)
+        self.status.set_margin_top(12)
+        self.status.set_margin_start(14)
         self.pin_label = Gtk.Label(label="", xalign=0)
-        self.pin_label.set_margin_bottom(12); self.pin_label.set_margin_start(14)
-        status_box.append(self.status); status_box.append(self.pin_label)
+        self.pin_label.set_margin_bottom(12)
+        self.pin_label.set_margin_start(14)
+        status_box.append(self.status)
+        status_box.append(self.pin_label)
 
         self.start_button = Gtk.Button(label="Start receiver")
         self.start_button.add_css_class("suggested-action")
@@ -133,7 +168,9 @@ class AirBridgeWindow:
 
         scroller = Gtk.ScrolledWindow()
         scroller.set_vexpand(True)
-        self.log_view = Gtk.TextView(editable=False, cursor_visible=False, monospace=True)
+        self.log_view = Gtk.TextView(
+            editable=False, cursor_visible=False, monospace=True
+        )
         self.log_view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
         scroller.set_child(self.log_view)
         root.append(scroller)
@@ -149,7 +186,8 @@ class AirBridgeWindow:
         box = self.Gtk.Box(orientation=self.Gtk.Orientation.HORIZONTAL, spacing=8)
         label = self.Gtk.Label(label=text, xalign=0, hexpand=True)
         switch = self.Gtk.Switch(active=value)
-        box.append(label); box.append(switch)
+        box.append(label)
+        box.append(switch)
         grid.attach(box, column, row, 1, 1)
         self.controls.append(switch)
         return switch
@@ -162,12 +200,18 @@ class AirBridgeWindow:
         resolutions = ["1280x720", "1920x1080", "2560x1440", "3840x2160"]
         frame_rates = [30, 60, 90, 120]
         return ReceiverSettings(
-            name=self.name.get_text(), resolution=resolutions[self.resolution.get_selected()],
-            fps=frame_rates[self.fps.get_selected()], refresh_rate=60,
-            sync=self.sync.get_active(), fullscreen=self.fullscreen.get_active(),
-            pin=self.pin.get_active(), frame=self.frame.get_active(),
-            share_safe=self.share_safe.get_active(), no_audio=self.no_audio.get_active(),
-            software_decode=self.software.get_active(), engine_debug=self.debug.get_active(),
+            name=self.name.get_text(),
+            resolution=resolutions[self.resolution.get_selected()],
+            fps=frame_rates[self.fps.get_selected()],
+            refresh_rate=60,
+            sync=self.sync.get_active(),
+            fullscreen=self.fullscreen.get_active(),
+            pin=self.pin.get_active(),
+            frame=self.frame.get_active(),
+            share_safe=self.share_safe.get_active(),
+            no_audio=self.no_audio.get_active(),
+            software_decode=self.software.get_active(),
+            engine_debug=self.debug.get_active(),
             port=int(self.port.get_value()),
         )
 
@@ -217,15 +261,25 @@ class AirBridgeWindow:
         self.log_file = log_path.open("w", encoding="utf-8")
         self.log_file.write("argv: " + " ".join(args) + "\n---\n")
         self.log_file.flush()
-        launch = [shutil.which("stdbuf"), "-oL", "-eL", executable, *args] if shutil.which("stdbuf") else [executable, *args]
+        launch = (
+            [shutil.which("stdbuf"), "-oL", "-eL", executable, *args]
+            if shutil.which("stdbuf")
+            else [executable, *args]
+        )
         try:
             self.process = subprocess.Popen(
-                launch, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                text=True, bufsize=1, errors="replace", start_new_session=True,
+                launch,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=1,
+                errors="replace",
+                start_new_session=True,
             )
         except OSError as error:
             self.status.set_text(f"Could not start UxPlay: {error}")
-            self.log_file.close(); self.log_file = None
+            self.log_file.close()
+            self.log_file = None
             return
         self.set_running(True)
         self.status.set_text("Starting…")
@@ -242,7 +296,8 @@ class AirBridgeWindow:
         assert process and process.stdout
         for line in process.stdout:
             if self.log_file:
-                self.log_file.write(line); self.log_file.flush()
+                self.log_file.write(line)
+                self.log_file.flush()
             lower = line.lower()
             if "initialized server socket" in lower:
                 self.GLib.idle_add(self.status.set_text, "Discoverable")
@@ -256,12 +311,17 @@ class AirBridgeWindow:
 
     def receiver_exited(self, code: int):
         if self.log_file:
-            self.log_file.close(); self.log_file = None
+            self.log_file.close()
+            self.log_file = None
         self.process = None
         self.stop_frame()
         self.set_running(False)
         self.pin_label.set_text("")
-        self.status.set_text("Stopped" if code in (0, -signal.SIGTERM) else f"Receiver exited with status {code}")
+        self.status.set_text(
+            "Stopped"
+            if code in (0, -signal.SIGTERM)
+            else f"Receiver exited with status {code}"
+        )
         return False
 
     def stop_receiver(self):
@@ -276,8 +336,10 @@ class AirBridgeWindow:
 
     def frame_toggled(self, switch, _param):
         if self.process and self.process.poll() is None:
-            if switch.get_active(): self.start_frame()
-            else: self.stop_frame()
+            if switch.get_active():
+                self.start_frame()
+            else:
+                self.stop_frame()
 
     def start_frame(self):
         if self.frame_process and self.frame_process.poll() is None:
@@ -292,7 +354,9 @@ class AirBridgeWindow:
         self.frame_process = None
 
     def open_diagnostics(self, _button):
-        command = available_terminal_command([sys.executable, "-m", "airbridge.cli", "doctor"])
+        command = available_terminal_command(
+            [sys.executable, "-m", "airbridge.cli", "doctor"]
+        )
         if command:
             subprocess.Popen(command)
         else:
@@ -317,7 +381,7 @@ def self_test() -> int:
     settings = ReceiverSettings(name="Arch Demo", frame=True, port=7000)
     args, _ = build_uxplay_args(settings, pin_code="1234", probe_plugins=False)
     assert args[:2] == ["-n", "Arch Demo"]
-    assert args[args.index("-pin"):args.index("-pin") + 3] == ["-pin", "1234", "-reg"]
+    assert args[args.index("-pin") : args.index("-pin") + 3] == ["-pin", "1234", "-reg"]
     assert settings.frame and "-p" in args
     print("GTK controller self-test passed (no display required).")
     return 0
@@ -330,7 +394,9 @@ def main() -> int:
     if not imported:
         return 1
     Gio, GLib, Gtk = imported
-    app = Gtk.Application(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+    app = Gtk.Application(
+        application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS
+    )
     holder = {}
 
     def activate(application):

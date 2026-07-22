@@ -63,7 +63,9 @@ def test_coordinate_scaling_handles_letterboxing() -> None:
 
 
 def test_embedded_receiver_arguments_are_loopback_h264() -> None:
-    args, notes = build_embedded_receiver_args(ReceiverSettings(), 5010, probe_plugins=False)
+    args, notes = build_embedded_receiver_args(
+        ReceiverSettings(), 5010, probe_plugins=False
+    )
     assert "-h265" not in args
     assert args[-2:] == [
         "-vrtp",

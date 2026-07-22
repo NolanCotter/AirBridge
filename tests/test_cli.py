@@ -5,9 +5,9 @@ from airbridge.control import build_parser as build_control_parser
 
 
 def test_cli_argument_parsing() -> None:
-    args = build_parser().parse_args([
-        "start", "--name", "Demo", "--fps", "30", "--dynamic-ports", "--no-audio"
-    ])
+    args = build_parser().parse_args(
+        ["start", "--name", "Demo", "--fps", "30", "--dynamic-ports", "--no-audio"]
+    )
     settings = settings_from_args(args)
     assert settings.name == "Demo"
     assert settings.fps == 30

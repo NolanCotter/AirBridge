@@ -256,11 +256,14 @@ under `${XDG_CONFIG_HOME:-~/.config}/airbridge/`; runtime sockets live below
 sudo pacman -S --needed python-pytest python-build python-wheel
 python -m pytest -q
 python -m py_compile airbridge/*.py tests/*.py
+ruff check airbridge tests
+ruff format --check airbridge tests
 python -m airbridge.cli self-test
 python -m airbridge.ui --self-test
 python -m airbridge.frame --self-test
 python -m airbridge.control --self-test
 bash -n scripts/*.sh packaging/arch/PKGBUILD
+shellcheck scripts/*.sh
 python -m build --no-isolation
 ```
 
