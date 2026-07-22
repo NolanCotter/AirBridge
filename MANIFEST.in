@@ -1,0 +1,5 @@
+include LICENSE NOTICE README.md CONTRIBUTING.md SECURITY.md CHANGELOG.md
+recursive-include assets *.svg
+recursive-include packaging *
+recursive-include scripts *.sh
+recursive-include tests *.py *.md

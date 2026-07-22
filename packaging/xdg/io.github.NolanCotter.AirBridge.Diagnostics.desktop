@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=AirPlayPC Diagnostics
+Name=AirBridge Diagnostics
 Comment=Check UxPlay, mDNS, GStreamer, network, ports, and firewall
-Exec=pcairplay doctor
-Icon=pcairplay
+Exec=airbridge-doctor
+Icon=airbridge
 Terminal=true
 Categories=System;
 Keywords=AirPlay;diagnostics;network;UxPlay;

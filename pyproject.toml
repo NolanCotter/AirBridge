@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airbridge"
+version = "0.1.0"
+description = "Mirror and control an iPhone from Linux using AirPlay and Bluetooth AssistiveTouch."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Nolan Cotter" }]
+keywords = ["airplay", "assistivetouch", "bluetooth", "iphone", "linux", "screen-mirroring"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: X11 Applications :: GTK",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Multimedia :: Video :: Display",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "pytest>=8.0"]
+
+[project.scripts]
+airbridge = "airbridge.cli:main"
+airbridge-control = "airbridge.control:main"
+airbridge-doctor = "airbridge.cli:doctor_main"
+airbridge-ui = "airbridge.ui:main"
+
+[project.urls]
+Homepage = "https://github.com/NolanCotter/AirBridge"
+Issues = "https://github.com/NolanCotter/AirBridge/issues"
+Source = "https://github.com/NolanCotter/AirBridge"
+
+[tool.setuptools]
+packages = ["airbridge"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]

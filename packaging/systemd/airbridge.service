@@ -1,11 +1,11 @@
 [Unit]
-Description=AirPlayPC receiver
+Description=AirBridge AirPlay receiver
 After=graphical-session.target network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=%h/.local/bin/pcairplay start
+ExecStart=%h/.local/bin/airbridge start
 Restart=on-failure
 RestartSec=3
 
