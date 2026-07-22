@@ -25,7 +25,7 @@ jobs:
       - name: Install build and validation tools
         run: |
           pacman -Syu --noconfirm --needed \
-            git python python-build python-installer python-wheel python-pytest \
+            git python python-build python-installer python-setuptools python-wheel python-pytest \
             desktop-file-utils namcap ruff shellcheck
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           useradd --create-home builder
