@@ -27,6 +27,7 @@ jobs:
           pacman -Syu --noconfirm --needed \
             git python python-build python-installer python-wheel python-pytest \
             desktop-file-utils namcap ruff shellcheck
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           useradd --create-home builder
 
       - name: Python syntax, tests, and self-tests
