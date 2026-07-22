@@ -14,6 +14,9 @@ jobs:
     container: archlinux:base-devel
     timeout-minutes: 20
     steps:
+      - name: Install Git for full-history checkout
+        run: pacman -Sy --noconfirm --needed git ca-certificates
+
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
