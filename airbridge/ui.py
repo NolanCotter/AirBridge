@@ -1,21 +1,18 @@
 #!/usr/bin/env python3
-"""GTK 4 desktop controller for AirPlayPC on Arch Linux."""
+"""GTK 4 receiver settings window for AirBridge."""
 
 from __future__ import annotations
 
 import os
+import logging
 import secrets
 import signal
 import shutil
 import subprocess
 import sys
 import threading
-from pathlib import Path
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(SCRIPT_DIR))
-
-from pcairplay_common import (  # noqa: E402
+from .common import (  # noqa: E402
     APP_ID,
     APP_NAME,
     ReceiverSettings,
@@ -28,6 +25,8 @@ from pcairplay_common import (  # noqa: E402
     save_settings,
 )
 
+LOGGER = logging.getLogger(__name__)
+
 
 def gui_imports():
     try:
@@ -37,14 +36,14 @@ def gui_imports():
         return Gio, GLib, Gtk
     except (ImportError, ValueError) as error:
         print(
-            f"AirPlayPC GUI requires gtk4 and python-gobject ({error}).\n"
+            f"AirBridge requires GTK 4 and PyGObject ({error}).\n"
             "Install them with: sudo pacman -S gtk4 python-gobject",
             file=sys.stderr,
         )
         return None
 
 
-class AirPlayWindow:
+class AirBridgeWindow:
     def __init__(self, app, Gio, GLib, Gtk) -> None:
         self.Gio, self.GLib, self.Gtk = Gio, GLib, Gtk
         self.app = app
@@ -55,7 +54,7 @@ class AirPlayWindow:
         self.pin_code: str | None = None
 
         self.window = Gtk.ApplicationWindow(application=app, title=APP_NAME)
-        self.window.set_default_size(660, 650)
+        self.window.set_default_size(680, 680)
         self.window.connect("close-request", self.on_close)
         header = Gtk.HeaderBar()
         self.window.set_titlebar(header)
@@ -72,7 +71,7 @@ class AirPlayWindow:
         self.window.set_child(root)
 
         title = Gtk.Label()
-        title.set_markup("<span size='x-large' weight='bold'>AirPlayPC</span>\n<span foreground='#888'>Native iPhone Screen Mirroring receiver</span>")
+        title.set_markup("<span size='x-large' weight='bold'>AirBridge</span>\n<span foreground='#888'>AirPlay mirroring and AssistiveTouch control for Linux</span>")
         title.set_xalign(0)
         root.append(title)
 
@@ -200,7 +199,7 @@ class AirPlayWindow:
     def start_receiver(self):
         executable = find_uxplay()
         if not executable:
-            self.status.set_text("UxPlay is missing — run arch/setup.sh")
+            self.status.set_text("UxPlay is missing — run scripts/setup.sh")
             return
         rivals = competing_receivers()
         if rivals:
@@ -214,7 +213,7 @@ class AirPlayWindow:
             self.status.set_text(str(error))
             return
         save_settings(settings)
-        log_path = new_log_path("airplay-ui")
+        log_path = new_log_path("ui")
         self.log_file = log_path.open("w", encoding="utf-8")
         self.log_file.write("argv: " + " ".join(args) + "\n---\n")
         self.log_file.flush()
@@ -283,8 +282,9 @@ class AirPlayWindow:
     def start_frame(self):
         if self.frame_process and self.frame_process.poll() is None:
             return
-        script = SCRIPT_DIR / "frame-mirror.py"
-        self.frame_process = subprocess.Popen([sys.executable, str(script), "--name", self.name.get_text()])
+        self.frame_process = subprocess.Popen(
+            [sys.executable, "-m", "airbridge.frame", "--name", self.name.get_text()]
+        )
 
     def stop_frame(self):
         if self.frame_process and self.frame_process.poll() is None:
@@ -292,24 +292,23 @@ class AirPlayWindow:
         self.frame_process = None
 
     def open_diagnostics(self, _button):
-        command = available_terminal_command([sys.executable, str(SCRIPT_DIR / "pcairplay.py"), "doctor"])
+        command = available_terminal_command([sys.executable, "-m", "airbridge.cli", "doctor"])
         if command:
             subprocess.Popen(command)
         else:
-            self.status.set_text("No terminal emulator found; run: pcairplay doctor")
+            self.status.set_text("No terminal emulator found; run: airbridge-doctor")
 
     def open_control(self, _button):
-        script = SCRIPT_DIR / "assistive-control.py"
         try:
-            subprocess.Popen([sys.executable, str(script), "--start"])
+            subprocess.Popen([sys.executable, "-m", "airbridge.control", "--start"])
         except OSError as error:
             self.status.set_text(f"Could not open AssistiveTouch control: {error}")
 
     def on_close(self, _window):
         try:
             save_settings(self.current_settings())
-        except Exception:
-            pass
+        except (OSError, ValueError) as error:
+            LOGGER.warning("Could not save settings while closing: %s", error)
         self.stop_receiver()
         return False
 
@@ -336,7 +335,7 @@ def main() -> int:
 
     def activate(application):
         if "window" not in holder:
-            holder["window"] = AirPlayWindow(application, Gio, GLib, Gtk)
+            holder["window"] = AirBridgeWindow(application, Gio, GLib, Gtk)
         holder["window"].window.present()
 
     app.connect("activate", activate)

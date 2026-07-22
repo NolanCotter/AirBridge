@@ -16,6 +16,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from .common import APP_NAME, runtime_dir
+
 
 def geometry(video: tuple[int, int, int, int]) -> list[tuple[int, int, int, int]]:
     x, y, width, height = video
@@ -76,7 +78,7 @@ def run(name: str) -> int:
         print(f"GTK 3 / python-gobject is required: {error}", file=sys.stderr)
         return 2
 
-    lock_path = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / f"pcairplay-frame-{os.getuid()}.lock"
+    lock_path = runtime_dir() / "frame.lock"
     lock = lock_path.open("w")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -114,7 +116,7 @@ def run(name: str) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Decorate the UxPlay video window with an iPhone-like frame")
-    parser.add_argument("--name", default="PC")
+    parser.add_argument("--name", default=APP_NAME)
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     return self_test() if args.self_test else run(args.name)

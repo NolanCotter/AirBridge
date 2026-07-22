@@ -1,4 +1,4 @@
-"""Shared Arch Linux support for AirPlayPC.
+"""Shared Linux support for AirBridge.
 
 This module deliberately has no third-party Python dependencies.  The GUI is
 optional; the CLI, diagnostics, and self-tests still work on a minimal Arch
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ipaddress
 import json
+import logging
 import os
 import re
 import shlex
@@ -22,23 +23,45 @@ from pathlib import Path
 from typing import Iterable, Sequence
 
 
-APP_NAME = "AirPlayPC"
-APP_ID = "io.github.gbulog.pcairplay"
+APP_NAME = "AirBridge"
+APP_ID = "io.github.NolanCotter.AirBridge"
+PACKAGE_NAME = "airbridge"
 DEFAULT_PORT = 7000
+LOGGER = logging.getLogger(__name__)
 
 
 def _xdg_path(variable: str, fallback: str) -> Path:
     return Path(os.environ.get(variable, str(Path.home() / fallback))).expanduser()
 
 
-CONFIG_DIR = _xdg_path("XDG_CONFIG_HOME", ".config") / "pcairplay"
-STATE_DIR = _xdg_path("XDG_STATE_HOME", ".local/state") / "pcairplay"
+CONFIG_DIR = _xdg_path("XDG_CONFIG_HOME", ".config") / PACKAGE_NAME
+CACHE_DIR = _xdg_path("XDG_CACHE_HOME", ".cache") / PACKAGE_NAME
+DATA_DIR = _xdg_path("XDG_DATA_HOME", ".local/share") / PACKAGE_NAME
+STATE_DIR = _xdg_path("XDG_STATE_HOME", ".local/state") / PACKAGE_NAME
 SETTINGS_PATH = CONFIG_DIR / "ui-settings.json"
+
+
+def runtime_dir() -> Path:
+    """Return a private runtime directory owned by the current user."""
+    configured = os.environ.get("XDG_RUNTIME_DIR")
+    directory = Path(configured) / PACKAGE_NAME if configured else Path("/tmp") / f"{PACKAGE_NAME}-{os.getuid()}"
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        directory.chmod(0o700)
+    except OSError as error:
+        LOGGER.warning("Could not restrict runtime directory %s: %s", directory, error)
+    return directory
+
+
+def runtime_socket_path(name: str = "control.sock") -> Path:
+    if not name or "/" in name or name in {".", ".."}:
+        raise ValueError("Runtime socket name must be a single safe path component.")
+    return runtime_dir() / name
 
 
 @dataclass
 class ReceiverSettings:
-    name: str = "PC"
+    name: str = APP_NAME
     fps: int = 60
     resolution: str = "1920x1080"
     refresh_rate: int = 60
@@ -92,7 +115,7 @@ def save_settings(settings: ReceiverSettings, path: Path = SETTINGS_PATH) -> Non
 
 
 def resolve_device_name(name: str) -> tuple[str, bool]:
-    clean = name.replace("\x00", "").strip().rstrip("\\") or "PC"
+    clean = name.replace("\x00", "").strip().rstrip("\\") or APP_NAME
     if clean.startswith("-"):
         raise ValueError("The device name cannot start with '-'.")
     if len(clean.encode("utf-8")) > 255:
@@ -183,14 +206,14 @@ def uxplay_version(executable: str) -> str | None:
     return match.group(1) if match else None
 
 
-def new_log_path(prefix: str = "start-airplay") -> Path:
+def new_log_path(prefix: str = "receiver") -> Path:
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     paths = sorted(STATE_DIR.glob(f"{prefix}-*.log"), key=lambda item: item.stat().st_mtime, reverse=True)
     for old in paths[4:]:
         try:
             old.unlink()
-        except OSError:
-            pass
+        except OSError as error:
+            LOGGER.warning("Could not remove old log %s: %s", old, error)
     stamp = time.strftime("%Y%m%d-%H%M%S")
     return STATE_DIR / f"{prefix}-{stamp}.log"
 

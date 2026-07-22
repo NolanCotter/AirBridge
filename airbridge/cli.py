@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arch Linux CLI, diagnostics, and self-tests for AirPlayPC."""
+"""AirBridge command-line receiver and diagnostics."""
 
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ import importlib.util
 from dataclasses import replace
 from pathlib import Path
 
-from pcairplay_common import (
+from .common import (
+    APP_NAME,
     DEFAULT_PORT,
     ReceiverSettings,
     build_uxplay_args,
@@ -62,7 +63,7 @@ def settings_from_args(args: argparse.Namespace) -> ReceiverSettings:
 
 
 def add_receiver_arguments(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--name", default="PC", help="name shown in Screen Mirroring")
+    parser.add_argument("--name", default=APP_NAME, help="name shown in Screen Mirroring")
     parser.add_argument("--fps", type=int, default=60)
     parser.add_argument("--resolution", default="1920x1080")
     parser.add_argument("--refresh-rate", type=int, default=60)
@@ -82,7 +83,7 @@ def add_receiver_arguments(parser: argparse.ArgumentParser) -> None:
 def run_receiver(args: argparse.Namespace) -> int:
     executable = find_uxplay()
     if not executable:
-        print(colored("UxPlay is not installed. Run arch/setup.sh first.", "red"), file=sys.stderr)
+        print(colored("UxPlay is not installed. Run scripts/setup.sh first.", "red"), file=sys.stderr)
         return 1
     try:
         settings = settings_from_args(args)
@@ -191,7 +192,7 @@ class Doctor:
 
 def doctor(args: argparse.Namespace) -> int:
     report = Doctor()
-    print(colored("AirPlayPC diagnostics — Arch Linux", "cyan"))
+    print(colored("AirBridge diagnostics — Arch Linux", "cyan"))
 
     report.heading("Platform and engine")
     if is_arch_linux():
@@ -202,7 +203,7 @@ def doctor(args: argparse.Namespace) -> int:
     if executable:
         report.passed(f"UxPlay {uxplay_version(executable) or 'unknown version'} at {executable}.")
     else:
-        report.fail("UxPlay is not installed.", "Run ./arch/setup.sh")
+        report.fail("UxPlay is not installed.", "Run ./scripts/setup.sh")
 
     report.heading("GStreamer")
     required = ["h264parse", "decodebin", "avdec_h264", "autovideosink", "autoaudiosink"]
@@ -274,11 +275,11 @@ def doctor(args: argparse.Namespace) -> int:
         else:
             report.passed("Neither firewalld nor UFW is active.")
     if firewalld:
-        code, _ = command_output(["firewall-cmd", "--query-service=pcairplay"])
+        code, _ = command_output(["firewall-cmd", "--query-service=airbridge"])
         if code == 0:
-            report.passed("firewalld allows the AirPlayPC service (mDNS and TCP/UDP 7000-7002).")
+            report.passed("firewalld allows the AirBridge service (mDNS and TCP/UDP 7000-7002).")
         else:
-            report.fail("firewalld does not allow the AirPlayPC service.", "Re-run ./arch/setup.sh")
+            report.fail("firewalld does not allow the AirBridge service.", "Re-run ./scripts/setup.sh")
     if ufw_active:
         if ufw_code != 0:
             report.warn("UFW is active, but its rules require root to inspect; run doctor with sudo or inspect `sudo ufw status`.")
@@ -288,12 +289,12 @@ def doctor(args: argparse.Namespace) -> int:
                 if value in normalized:
                     report.passed(f"UFW has a rule for {label}.")
                 else:
-                    report.fail(f"UFW has no visible rule for {label}.", "Re-run ./arch/setup.sh")
+                    report.fail(f"UFW has no visible rule for {label}.", "Re-run ./scripts/setup.sh")
 
     report.heading("Processes and ports")
     rivals = competing_receivers(include_uxplay=False)
     if rivals:
-        report.fail(f"Competing AirPlay receiver(s): {', '.join(rivals)}.", "Close them before starting AirPlayPC.")
+        report.fail(f"Competing AirPlay receiver(s): {', '.join(rivals)}.", "Close them before starting AirBridge.")
     else:
         report.passed("No known competing receiver is running.")
     code, sockets = command_output(["ss", "-H", "-lntu"], timeout=5)
@@ -370,7 +371,7 @@ def self_test() -> int:
         assert load_settings(settings_path).port is None
         settings_path.write_text('{"fps": true, "name": 42, "port": "bad"}', encoding="utf-8")
         recovered = load_settings(settings_path)
-        assert recovered.fps == 60 and recovered.name == "PC" and recovered.port == 7000
+        assert recovered.fps == 60 and recovered.name == APP_NAME and recovered.port == 7000
     assert resolve_device_name("  Demo  ") == ("Demo", True)
     try:
         resolve_device_name("-bad")
@@ -378,12 +379,12 @@ def self_test() -> int:
         pass
     else:
         raise AssertionError("leading dash was accepted")
-    print("Arch self-test passed: settings validation and UxPlay argv construction.")
+    print("AirBridge self-test passed: settings validation and UxPlay argv construction.")
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="pcairplay", description="AirPlayPC for Arch Linux")
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="airbridge", description="Mirror an iPhone from Linux with UxPlay")
     subparsers = parser.add_subparsers(dest="command", required=True)
     start = subparsers.add_parser("start", help="start the AirPlay receiver")
     add_receiver_arguments(start)
@@ -392,12 +393,22 @@ def main(argv: list[str] | None = None) -> int:
     check = subparsers.add_parser("doctor", help="diagnose installation and network problems")
     check.add_argument("--phone-ip")
     subparsers.add_parser("self-test", help=argparse.SUPPRESS)
-    parsed = parser.parse_args(argv)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parsed = build_parser().parse_args(argv)
     if parsed.command == "start":
         return run_receiver(parsed)
     if parsed.command == "doctor":
         return doctor(parsed)
     return self_test()
+
+
+def doctor_main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="airbridge-doctor", description="Diagnose AirBridge and its dependencies")
+    parser.add_argument("--phone-ip")
+    return doctor(parser.parse_args(argv))
 
 
 if __name__ == "__main__":
