@@ -1,0 +1,12 @@
+AirBridge attribution notice
+
+AirBridge was initially derived from Linux support developed against
+gbulog/pcairplay. The original AirPlayPC project is by Grega Bulog. The Linux
+port and AssistiveTouch control implementation are by Nolan Cotter.
+
+UxPlay is a separate upstream dependency and implements the AirPlay receiver
+functionality. bluez-peripheral, GTK, GStreamer, BlueZ, and all other
+dependencies retain their own copyrights and licenses.
+
+AirBridge is independently maintained. Apple, UxPlay, Grega Bulog, and the
+maintainers of its dependencies do not endorse AirBridge.
