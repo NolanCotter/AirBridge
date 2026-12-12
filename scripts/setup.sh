@@ -123,8 +123,11 @@ else
 fi
 
 needs_avahi=0
-if command -v uxplay >/dev/null && ldd "$(command -v uxplay)" 2>/dev/null | grep -Eq 'libdns_sd|libavahi-compat-libdns_sd'; then
-    needs_avahi=1
+if command -v uxplay >/dev/null; then
+    uxplay_libs="$(ldd "$(command -v uxplay)" 2>/dev/null || true)"
+    if grep -Eq 'libdns_sd|libavahi-compat-libdns_sd' <<< "$uxplay_libs"; then
+        needs_avahi=1
+    fi
 fi
 if ((needs_avahi)); then
     note 'UxPlay uses external DNS-SD and therefore needs Avahi'
@@ -150,7 +153,7 @@ if ((CONFIGURE_FIREWALL)); then
         run sudo firewall-cmd --permanent --service=airbridge --add-port=7000-7002/udp
         run sudo firewall-cmd --permanent --add-service=airbridge
         run sudo firewall-cmd --reload
-    elif command -v ufw >/dev/null && sudo ufw status 2>/dev/null | grep -q '^Status: active'; then
+    elif command -v ufw >/dev/null && grep -q '^Status: active' <<< "$(sudo ufw status 2>/dev/null || true)"; then
         run sudo ufw allow 5353/udp comment AirBridge-mDNS
         run sudo ufw allow 7000:7002/tcp comment AirBridge
         run sudo ufw allow 7000:7002/udp comment AirBridge
