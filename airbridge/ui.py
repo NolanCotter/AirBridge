@@ -3,16 +3,16 @@
 
 from __future__ import annotations
 
-import os
 import logging
+import os
 import secrets
-import signal
 import shutil
+import signal
 import subprocess
 import sys
 import threading
 
-from .common import (  # noqa: E402
+from .common import (
     APP_ID,
     APP_NAME,
     ReceiverSettings,

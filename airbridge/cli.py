@@ -4,15 +4,15 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import ipaddress
 import os
 import re
-import signal
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
-import importlib.util
 from dataclasses import replace
 from pathlib import Path
 
@@ -37,7 +37,6 @@ from .common import (
     uses_external_dnssd,
     uxplay_version,
 )
-
 
 COLORS = {
     "red": "\033[31m",

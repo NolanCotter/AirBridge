@@ -13,19 +13,18 @@ import asyncio
 import json
 import logging
 import os
-import signal
 import shutil
+import signal
 import socket
+import struct
 import subprocess
 import sys
 import threading
-import struct
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-
-from .common import (  # noqa: E402
+from .common import (
     DATA_DIR,
     ReceiverSettings,
     build_uxplay_args,
@@ -298,16 +297,16 @@ def encode_character(character: str) -> tuple[int, int] | None:
     return (0, code) if code is not None else None
 
 
-def signed_byte(value: int | float) -> int:
+def signed_byte(value: float) -> int:
     return max(-127, min(127, round(value))) & 0xFF
 
 
 def build_mouse_report(
     buttons: int,
-    dx: int | float = 0,
-    dy: int | float = 0,
-    wheel: int | float = 0,
-    horizontal: int | float = 0,
+    dx: float = 0,
+    dy: float = 0,
+    wheel: float = 0,
+    horizontal: float = 0,
 ) -> bytes:
     return bytes(
         (
@@ -325,7 +324,7 @@ def build_keyboard_report(modifier: int = 0, keys: list[int] | None = None) -> b
     return bytes((modifier & 0xFF, 0, *selected, *([0] * (6 - len(selected)))))
 
 
-def build_absolute_report(buttons: int, x: int | float, y: int | float) -> bytes:
+def build_absolute_report(buttons: int, x: float, y: float) -> bytes:
     x_value = max(0, min(32767, round(x)))
     y_value = max(0, min(32767, round(y)))
     return struct.pack("<BHH", buttons & 0xFF, x_value, y_value)
@@ -511,9 +510,9 @@ class HidState:
 
 def create_services():
     try:
+        from bluez_peripheral.gatt import CharacteristicFlags as CharFlags
+        from bluez_peripheral.gatt import DescriptorFlags as DescFlags
         from bluez_peripheral.gatt import (
-            CharacteristicFlags as CharFlags,
-            DescriptorFlags as DescFlags,
             Service,
             ServiceCollection,
             characteristic,
@@ -652,7 +651,7 @@ async def handle_client(
             try:
                 message = json.loads(line)
                 if not isinstance(message, dict):
-                    raise ValueError("Control message must be a JSON object.")
+                    raise TypeError("Control message must be a JSON object.")
                 kind = message.get("type")
                 if kind == "move":
                     await state.mouse_move(message.get("dx", 0), message.get("dy", 0))
@@ -785,9 +784,8 @@ async def serve() -> int:
                 await adapter.set_pairable(old_pairable)
             if adapter and old_discoverable is not None:
                 await adapter.set_discoverable(old_discoverable)
-        except (
-            Exception
-        ) as error:  # Cleanup must continue across BlueZ teardown failures.
+        # Always disconnect even if a third-party BlueZ teardown hook fails.
+        except Exception as error:  # noqa: BLE001
             LOGGER.warning("Bluetooth cleanup did not complete cleanly: %s", error)
         if bus:
             bus.disconnect()

@@ -4,22 +4,20 @@ import configparser
 import subprocess
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_installer_and_launchers_have_valid_shell_syntax() -> None:
     scripts = sorted((ROOT / "scripts").glob("*.sh"))
-    result = subprocess.run(["bash", "-n", *map(str, scripts)], check=False)
-    assert result.returncode == 0
+    for script in scripts:
+        subprocess.run(["bash", "-n", str(script)], check=True)
 
 
 def test_installer_help_requires_no_root_or_arch_host() -> None:
     result = subprocess.run(
         [str(ROOT / "scripts/setup.sh"), "--help"],
         text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         check=False,
     )
     assert result.returncode == 0

@@ -18,10 +18,9 @@ import socket
 import struct
 import subprocess
 import time
+from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
-from typing import Iterable, Sequence
-
 
 APP_NAME = "AirBridge"
 APP_ID = "io.github.NolanCotter.AirBridge"
@@ -382,9 +381,10 @@ def process_names() -> set[str]:
 
 def competing_receivers(*, include_uxplay: bool = True) -> list[str]:
     patterns = (
-        re.compile(r"^uxplay$", re.I),
+        re.compile(r"^uxplay$", re.IGNORECASE),
         re.compile(
-            r"^(pigeoncast|airserver|reflector.*|airmypc|lonelyscreen|x-mirage)$", re.I
+            r"^(pigeoncast|airserver|reflector.*|airmypc|lonelyscreen|x-mirage)$",
+            re.IGNORECASE,
         ),
     )
     result = []

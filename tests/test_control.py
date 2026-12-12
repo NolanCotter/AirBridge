@@ -4,9 +4,9 @@ import asyncio
 
 from airbridge.common import ReceiverSettings
 from airbridge.control import (
-    HidState,
     KEY_CODES,
     REPORT_MAP,
+    HidState,
     build_absolute_report,
     build_consumer_report,
     build_embedded_receiver_args,
