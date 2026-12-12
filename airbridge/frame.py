@@ -14,7 +14,8 @@ import os
 import shutil
 import subprocess
 import sys
-from pathlib import Path
+
+from .common import APP_NAME, runtime_dir
 
 
 def geometry(video: tuple[int, int, int, int]) -> list[tuple[int, int, int, int]]:
@@ -30,8 +31,11 @@ def geometry(video: tuple[int, int, int, int]) -> list[tuple[int, int, int, int]
 
 def find_window(name: str) -> tuple[int, int, int, int] | None:
     result = subprocess.run(
-        ["wmctrl", "-lG"], text=True, stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL, check=False,
+        ["wmctrl", "-lG"],
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        check=False,
     )
     for line in result.stdout.splitlines():
         parts = line.split(None, 7)
@@ -48,18 +52,24 @@ def find_window(name: str) -> tuple[int, int, int, int] | None:
 
 def self_test() -> int:
     assert geometry((100, 200, 300, 600)) == [
-        (82, 154, 336, 46), (82, 800, 336, 25), (82, 200, 18, 600), (400, 200, 18, 600)
+        (82, 154, 336, 46),
+        (82, 800, 336, 25),
+        (82, 200, 18, 600),
+        (400, 200, 18, 600),
     ]
     print("Framed-mirror geometry self-test passed.")
     return 0
 
 
 def run(name: str) -> int:
-    if os.environ.get("XDG_SESSION_TYPE", "").lower() == "wayland" or os.environ.get("WAYLAND_DISPLAY"):
+    if os.environ.get("XDG_SESSION_TYPE", "").lower() == "wayland" or os.environ.get(
+        "WAYLAND_DISPLAY"
+    ):
         print(
             "The iPhone frame helper requires an X11 session. Wayland does not let one app inspect "
             "or position itself around another app's window. Mirroring itself is fully supported; "
-            "turn off the frame or log into an X11 desktop session.", file=sys.stderr,
+            "turn off the frame or log into an X11 desktop session.",
+            file=sys.stderr,
         )
         return 2
     if not os.environ.get("DISPLAY"):
@@ -70,13 +80,14 @@ def run(name: str) -> int:
         return 2
     try:
         import gi
+
         gi.require_version("Gtk", "3.0")
         from gi.repository import Gdk, GLib, Gtk
     except (ImportError, ValueError) as error:
         print(f"GTK 3 / python-gobject is required: {error}", file=sys.stderr)
         return 2
 
-    lock_path = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / f"pcairplay-frame-{os.getuid()}.lock"
+    lock_path = runtime_dir() / "frame.lock"
     lock = lock_path.open("w")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -84,26 +95,35 @@ def run(name: str) -> int:
         return 0
 
     css = Gtk.CssProvider()
-    css.load_from_data(b"window { background: #07090d; border-color: #343842; } .top { border-radius: 22px 22px 0 0; } .bottom { border-radius: 0 0 22px 22px; }")
+    css.load_from_data(
+        b"window { background: #07090d; border-color: #343842; } .top { border-radius: 22px 22px 0 0; } .bottom { border-radius: 0 0 22px 22px; }"
+    )
     Gtk.StyleContext.add_provider_for_screen(
         Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
     )
     windows = []
     for index in range(4):
         window = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
-        window.set_decorated(False); window.set_keep_above(True)
-        window.set_skip_taskbar_hint(True); window.set_skip_pager_hint(True)
-        if index == 0: window.get_style_context().add_class("top")
-        if index == 1: window.get_style_context().add_class("bottom")
+        window.set_decorated(False)
+        window.set_keep_above(True)
+        window.set_skip_taskbar_hint(True)
+        window.set_skip_pager_hint(True)
+        if index == 0:
+            window.get_style_context().add_class("top")
+        if index == 1:
+            window.get_style_context().add_class("bottom")
         windows.append(window)
 
     def update():
         found = find_window(name)
         if not found:
-            for item in windows: item.hide()
+            for item in windows:
+                item.hide()
             return True
         for item, (x, y, width, height) in zip(windows, geometry(found)):
-            item.move(x, y); item.resize(width, height); item.show()
+            item.move(x, y)
+            item.resize(width, height)
+            item.show()
         return True
 
     GLib.timeout_add(250, update)
@@ -113,8 +133,10 @@ def run(name: str) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Decorate the UxPlay video window with an iPhone-like frame")
-    parser.add_argument("--name", default="PC")
+    parser = argparse.ArgumentParser(
+        description="Decorate the UxPlay video window with an iPhone-like frame"
+    )
+    parser.add_argument("--name", default=APP_NAME)
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     return self_test() if args.self_test else run(args.name)

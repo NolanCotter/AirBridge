@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 20
+    steps:
+      - name: Install Git for full-history checkout
+        run: pacman -Sy --noconfirm --needed git ca-certificates
+
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install build and validation tools
+        run: |
+          pacman -Syu --noconfirm --needed \
+            git python python-build python-installer python-setuptools python-wheel python-pytest \
+            desktop-file-utils namcap ruff shellcheck
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          useradd --create-home builder
+
+      - name: Python syntax, tests, and self-tests
+        run: |
+          python -m py_compile airbridge/*.py tests/*.py
+          ruff check airbridge tests
+          ruff format --check airbridge tests
+          python -m pytest -q
+          python -m airbridge.cli self-test
+          python -m airbridge.ui --self-test
+          python -m airbridge.frame --self-test
+          python -m airbridge.control --self-test
+
+      - name: Shell, desktop, and whitespace validation
+        run: |
+          bash -n scripts/*.sh packaging/arch/PKGBUILD
+          shellcheck scripts/*.sh
+          desktop-file-validate packaging/xdg/*.desktop
+          root_commit="$(git rev-list --max-parents=0 HEAD)"
+          git diff --check "$root_commit" HEAD
+
+      - name: Build Python source and wheel distributions
+        run: python -m build --no-isolation
+
+      - name: Build Arch package in clean package directory
+        run: |
+          install -d -o builder -g builder /tmp/airbridge-package
+          cp packaging/arch/PKGBUILD /tmp/airbridge-package/PKGBUILD
+          sed -i "s#git+https://github.com/NolanCotter/AirBridge.git#git+file://$GITHUB_WORKSPACE#" /tmp/airbridge-package/PKGBUILD
+          chown builder:builder /tmp/airbridge-package/PKGBUILD
+          su builder -c "git config --global --add safe.directory '$GITHUB_WORKSPACE'"
+          su builder -c 'cd /tmp/airbridge-package && makepkg --cleanbuild --noconfirm --nodeps'
+          namcap /tmp/airbridge-package/PKGBUILD /tmp/airbridge-package/*.pkg.tar.zst || true
+          cp /tmp/airbridge-package/*.pkg.tar.zst dist/
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: airbridge-build
+          path: |
+            dist/*.tar.gz
+            dist/*.whl
+            dist/*.pkg.tar.zst
+          if-no-files-found: error

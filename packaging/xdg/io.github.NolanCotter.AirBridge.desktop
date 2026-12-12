@@ -1,10 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=AirPlayPC
+Name=AirBridge
 Comment=Mirror an iPhone or iPad with native AirPlay Screen Mirroring
-Exec=pcairplay-ui
-Icon=pcairplay
+Exec=airbridge-ui
+Icon=airbridge
 Terminal=false
 Categories=AudioVideo;
-Keywords=AirPlay;iPhone;mirror;screen;UxPlay;
+Keywords=AirPlay;iPhone;mirror;screen;UxPlay;Linux;
 StartupNotify=true
+StartupWMClass=io.github.NolanCotter.AirBridge

@@ -1,10 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=AirPlayPC Mirror & Control
+Name=AirBridge Mirror & Control
 Comment=Mirror and control an iPhone in one window
-Exec=pcairplay-control --start
-Icon=pcairplay
+Exec=airbridge-control --start
+Icon=airbridge
 Terminal=false
 Categories=Utility;Accessibility;
 Keywords=AirPlay;iPhone;mirror;AssistiveTouch;Bluetooth;mouse;keyboard;
 StartupNotify=true
+StartupWMClass=io.github.NolanCotter.AirBridge.Control
